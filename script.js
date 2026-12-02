@@ -211,25 +211,60 @@ db.auth.onAuthStateChange((event, session) => {
     }
 });
 
-async function handleAuth(actionType) {
-    const email = document.getElementById('authEmail').value;
-    const password = document.getElementById('authPassword').value;
-    if (!email || !password) return alert("Harap isi email dan password!");
+async function handleAuth(actionType, btnEl = null) {
+    const emailInput = document.getElementById('authEmail');
+    const passInput = document.getElementById('authPassword');
+    const email = emailInput ? emailInput.value.trim() : '';
+    const password = passInput ? passInput.value : '';
 
-    const btn = document.querySelector(`button[onclick="handleAuth('${actionType}')"]`);
-    const originalText = btn.innerText;
-    btn.innerText = "Memproses...";
+    if (!email || !password) {
+        return alert("Harap isi Alamat Email dan Kata Sandi terlebih dahulu!");
+    }
+
+    if (password.length < 6) {
+        return alert("Kata sandi minimal harus 6 karakter!");
+    }
+
+    const btn = btnEl || document.querySelector(`button[onclick*="handleAuth('${actionType}')"]`);
+    const originalText = btn ? btn.innerText : '';
+    if (btn) {
+        btn.disabled = true;
+        btn.innerText = "Memproses...";
+    }
 
     try {
         if (actionType === 'login') {
-            await db.auth.signInWithPassword({ email, password });
-        } else if (actionType === 'register') {
-            await db.auth.signUp({ email, password });
+            const { error } = await db.auth.signInWithPassword({ email, password });
+            if (error) {
+                if (error.message.includes('Invalid login credentials')) {
+                    alert("Email atau kata sandi salah. Jika belum punya akun, silakan klik 'Daftar Akun Baru'.");
+                } else if (error.message.includes('Email not confirmed')) {
+                    alert("Email Anda belum dikonfirmasi. Silakan cek kotak masuk atau folder spam email Anda.");
+                } else {
+                    alert("Gagal masuk: " + error.message);
+                }
+            }
+        } else if (actionType === 'register' || actionType === 'signup') {
+            const { data, error } = await db.auth.signUp({ email, password });
+            if (error) {
+                if (error.message.includes('already registered')) {
+                    alert("Email ini sudah terdaftar! Silakan langsung klik 'Masuk Aplikasi'.");
+                } else {
+                    alert("Gagal mendaftar: " + error.message);
+                }
+            } else if (data?.user && !data?.session) {
+                alert("Pendaftaran berhasil! Silakan cek kotak masuk (atau folder Spam) email Anda untuk verifikasi akun sebelum masuk.");
+            } else if (data?.session) {
+                alert("Pendaftaran berhasil! Selamat datang di NgaturDuit.");
+            }
         }
     } catch (err) {
-        alert("Gagal memproses otentikasi.");
+        alert("Terjadi kesalahan koneksi: " + err.message);
     } finally {
-        btn.innerText = originalText;
+        if (btn) {
+            btn.disabled = false;
+            btn.innerText = originalText;
+        }
     }
 }
 
@@ -2199,7 +2234,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     checkVvipStatus();
     initModernSelects();
-    initModernCalendars(); // <--- Tambahkan baris ini di sini
+    initModernCalendars();
+    initModernNotifications(); // <--- Tambahkan baris ini di sini
 
     // Drag & Drop pada Canvas Crop Foto Profil
     const canvas = document.getElementById('cropCanvas');
@@ -2827,4 +2863,99 @@ function initModernCalendars() {
             e.target?.querySelectorAll?.('input[type="month"], input[type="date"]').forEach(syncModernDateUI);
         }, 0);
     });
+}
+// ============================================================================
+// 18. AUTO-UPGRADE MODERN FLOATING TOAST NOTIFICATIONS
+// ============================================================================
+function detectToastMeta(message) {
+    const lower = String(message || '').toLowerCase();
+
+    if (/(berhasil|sukses|tersimpan|selamat datang|terkirim|selesai|diperbarui|dihapus|aktif)/.test(lower)) {
+        return { type: 'success', title: 'Berhasil', icon: 'fa-circle-check' };
+    }
+    if (/(gagal|salah|error|tidak valid|kesalahan|ditolak)/.test(lower)) {
+        return { type: 'error', title: 'Terjadi Kesalahan', icon: 'fa-circle-xmark' };
+    }
+    if (/(harap|wajib|minimal|kosong|belum|sudah terdaftar|peringatan|perhatian|kurang)/.test(lower)) {
+        return { type: 'warning', title: 'Perhatian', icon: 'fa-triangle-exclamation' };
+    }
+    return { type: 'info', title: 'Informasi', icon: 'fa-circle-info' };
+}
+
+function showToast(message, customType = 'auto', customTitle = null) {
+    let container = document.getElementById('modernToastContainer');
+    if (!container) {
+        container = document.createElement('div');
+        container.id = 'modernToastContainer';
+        container.className = 'modern-toast-container';
+        document.body.appendChild(container);
+    }
+
+    const detected = detectToastMeta(message);
+    const type = customType === 'auto' ? detected.type : customType;
+    const title = customTitle || detected.title;
+    const iconMap = {
+        success: 'fa-circle-check',
+        error: 'fa-circle-xmark',
+        warning: 'fa-triangle-exclamation',
+        info: 'fa-circle-info'
+    };
+
+    const textStr = String(message || '');
+    const duration = Math.min(7500, Math.max(4200, textStr.length * 48));
+
+    const toast = document.createElement('div');
+    toast.className = `modern-toast is-${type}`;
+    toast.innerHTML = `
+        <div class="modern-toast-icon">
+            <i class="fa-solid ${iconMap[type] || detected.icon}"></i>
+        </div>
+        <div class="modern-toast-body">
+            <div class="modern-toast-title">${title}</div>
+            <div class="modern-toast-msg">${textStr.replace(/\n/g, '<br>')}</div>
+        </div>
+        <button type="button" class="modern-toast-close" aria-label="Tutup">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+        <div class="modern-toast-progress" style="animation-duration: ${duration}ms"></div>
+    `;
+
+    let remaining = duration;
+    let startTime = Date.now();
+    let timerId = null;
+
+    const removeToast = () => {
+        if (toast.dataset.closing === 'true') return;
+        toast.dataset.closing = 'true';
+        clearTimeout(timerId);
+        toast.classList.add('is-hiding');
+        setTimeout(() => toast.remove(), 220);
+    };
+
+    const startTimer = () => {
+        startTime = Date.now();
+        timerId = setTimeout(removeToast, remaining);
+    };
+
+    toast.addEventListener('mouseenter', () => {
+        clearTimeout(timerId);
+        remaining -= Date.now() - startTime;
+    });
+
+    toast.addEventListener('mouseleave', () => {
+        if (remaining > 0) startTimer();
+    });
+
+    toast.querySelector('.modern-toast-close').addEventListener('click', removeToast);
+
+    container.appendChild(toast);
+    startTimer();
+}
+
+function initModernNotifications() {
+    if (window._modernAlertHooked) return;
+    window._modernAlertHooked = true;
+    window.alert = function(message) {
+        showToast(message, 'auto');
+    };
 }
