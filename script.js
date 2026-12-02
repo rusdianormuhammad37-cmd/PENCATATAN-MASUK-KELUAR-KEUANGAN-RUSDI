@@ -400,6 +400,25 @@ async function init() {
         if (debtRes.data) debts = debtRes.data;
         if (walletRes.data) wallets = walletRes.data;
 
+        // Jika bulan berjalan (mis. Desember 2026) belum ada transaksi, otomatis arahkan ke bulan transaksi terbaru
+        const hasCurrentMonthTx = transactions.some(t => t.date && t.date.startsWith(defaultMonth));
+        if (!hasCurrentMonthTx && transactions.length > 0) {
+            const latestDate = [...transactions]
+                .map(t => t.date || '')
+                .filter(Boolean)
+                .sort((a, b) => b.localeCompare(a))[0];
+
+            if (latestDate && latestDate.length >= 7) {
+                const activeMonth = latestDate.slice(0, 7);
+                if (statFilterMonth) statFilterMonth.value = activeMonth;
+                if (filterMonth) filterMonth.value = activeMonth;
+                if (reportFilterMonth) reportFilterMonth.value = activeMonth;
+            }
+        }
+
+        renderWalletCards();
+        updateSpecificWalletOptions();
+
         renderWalletCards();
         updateSpecificWalletOptions();
     } catch (err) {
@@ -726,11 +745,13 @@ function getFilteredTransactions() {
 function applyFilter() {
     const filtered = getFilteredTransactions();
     updateSummary(filtered);
-    updateDashboardLists(filtered);
+    // Gunakan seluruh 'transactions' agar Pemasukan & Pengeluaran Terakhir di Dashboard tidak pernah kosong
+    updateDashboardLists(transactions);
     updateDashboardChart(filtered);
     updateCategoryPage(filtered);
     updateAccountingReports(filtered);
     renderRekapTable();
+    requestAnimationFrame(autoFitAllRupiah);
 }
 
 function updateSummary(filtered) {
@@ -813,7 +834,50 @@ function updateSummary(filtered) {
         const hasUnpaid = (piutangUnpaid > 0 || utangUnpaid > 0);
         sideDebtBtn.innerHTML = `<div class="flex items-center gap-3.5"><i class="fa-solid fa-handshake w-5 text-center text-lg"></i> <span>Utang & Piutang</span></div>${hasUnpaid ? '<span class="bg-red-500 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full animate-pulse shadow-sm">!</span>' : ''}`;
     }
+    requestAnimationFrame(autoFitAllRupiah);
 }
+
+function autoFitAllRupiah() {
+    const allElements = document.querySelectorAll('h1, h2, h3, h4, p, span, div');
+
+    allElements.forEach(el => {
+        if (el.children.length > 1) return;
+
+        const text = (el.textContent || '').trim();
+        if (!/^([+-]?\s*Rp|\d+%)/i.test(text)) return;
+
+        // Kembalikan ke ukuran asli class Tailwind terlebih dahulu
+        el.style.removeProperty('font-size');
+        const computed = window.getComputedStyle(el);
+        const baseSize = parseFloat(computed.fontSize) || 0;
+        if (baseSize < 17) return;
+
+        const card = el.closest('[class*="rounded-"]') || el.parentElement;
+        if (!card) return;
+
+        const cardRect = card.getBoundingClientRect();
+        if (cardRect.width <= 0) return;
+
+        const cardStyle = window.getComputedStyle(card);
+        const padLeft = parseFloat(cardStyle.paddingLeft) || 0;
+        const padRight = parseFloat(cardStyle.paddingRight) || 0;
+        const availableWidth = cardRect.width - padLeft - padRight - 10;
+
+        el.style.whiteSpace = 'nowrap';
+
+        // Hanya perkecil JIKA lebar angka melebihi lebar kartu yang tersedia
+        if (availableWidth > 0 && el.scrollWidth > availableWidth) {
+            const ratio = availableWidth / el.scrollWidth;
+            const fittedSize = Math.max(13, Math.floor(baseSize * ratio));
+            el.style.setProperty('font-size', `${fittedSize}px`, 'important');
+        }
+    });
+}
+
+// Jalankan otomatis setiap kali halaman/tab diklik, ukuran layar berubah, atau angka diperbarui
+document.addEventListener('click', () => setTimeout(autoFitAllRupiah, 60));
+window.addEventListener('resize', () => requestAnimationFrame(autoFitAllRupiah));
+window.addEventListener('load', () => setTimeout(autoFitAllRupiah, 150));
 
 function updateDashboardLists(filtered) {
     const listIn = document.getElementById('listPemasukanDashboard');
@@ -1299,6 +1363,38 @@ function updateDashboardChart(filtered) {
     });
 }
 
+function getCategoryChartColor(catName, usedColors = new Set()) {
+    const name = (catName || '').toLowerCase();
+    let preferred = null;
+
+    if (name.includes('makan') || name.includes('minum') || name.includes('jajan')) preferred = '#f97316';       // Oranye
+    else if (name.includes('transport') || name.includes('bensin') || name.includes('tol') || name.includes('parkir')) preferred = '#3b82f6'; // Biru
+    else if (name.includes('listrik') || name.includes('tagihan') || name.includes('air') || name.includes('internet')) preferred = '#06b6d4'; // Cyan
+    else if (name.includes('pembelian') || name.includes('belanja') || name.includes('baju') || name.includes('skincare')) preferred = '#f43f5e'; // Rose/Merah Muda
+    else if (name.includes('top up') || name.includes('topup') || name.includes('pulsa')) preferred = '#f59e0b'; // Amber/Kuning
+    else if (name.includes('sembako') || name.includes('kebutuhan')) preferred = '#14b8a6';                      // Teal
+    else if (name.includes('sehat') || name.includes('obat') || name.includes('dokter')) preferred = '#ef4444';  // Merah
+    else if (name.includes('hiburan') || name.includes('game') || name.includes('hobi')) preferred = '#8b5cf6';  // Ungu
+    else if (name.includes('sedekah') || name.includes('amal') || name.includes('zakat')) preferred = '#6366f1'; // Indigo
+    else if (name.includes('bonus')) preferred = '#f59e0b';                                                      // Amber
+    else if (name.includes('gaji bulanan')) preferred = '#0ea5e9';                                               // Biru Langit
+    else if (name.includes('gaji') || name.includes('pemasukan') || name.includes('profit')) preferred = '#10b981'; // Emerald
+
+    const fallbackPalette = [
+        '#10b981', '#f43f5e', '#3b82f6', '#f59e0b', '#8b5cf6',
+        '#06b6d4', '#f97316', '#ec4899', '#14b8a6', '#6366f1', '#84cc16'
+    ];
+
+    if (preferred && !usedColors.has(preferred)) {
+        usedColors.add(preferred);
+        return preferred;
+    }
+
+    const nextColor = fallbackPalette.find(c => !usedColors.has(c)) || fallbackPalette[usedColors.size % fallbackPalette.length];
+    usedColors.add(nextColor);
+    return nextColor;
+}
+
 function updateCategoryPage(filtered) {
     const incList = document.getElementById('incomeCategoryList');
     const expList = document.getElementById('expenseCategoryList');
@@ -1367,34 +1463,59 @@ function updateCategoryPage(filtered) {
         }
     }
 
-    if (document.getElementById('expenseCatTotalBadge')) document.getElementById('expenseCatTotalBadge').innerText = formatRupiah(totalExp);
-    if (document.getElementById('incomeCatTotalBadge')) document.getElementById('incomeCatTotalBadge').innerText = formatRupiah(totalInc);
-
-    const expColors = ['#f43f5e', '#f97316', '#f59e0b', '#8b5cf6', '#3b82f6', '#ec4899', '#14b8a6'];
-    const incColors = ['#10b981', '#059669', '#f59e0b', '#3b82f6', '#06b6d4', '#8b5cf6', '#84cc16'];
+    if (document.getElementById('expenseCatTotalBadge')) {
+        document.getElementById('expenseCatTotalBadge').innerText = formatRupiah(totalExp);
+    }
+    if (document.getElementById('incomeCatTotalBadge')) {
+        document.getElementById('incomeCatTotalBadge').innerText = formatRupiah(totalInc);
+    }
 
     const sortedExp = Object.entries(catTotals.expense).sort((a, b) => b[1] - a[1]);
     const sortedInc = Object.entries(catTotals.income).sort((a, b) => b[1] - a[1]);
+
+    const formatCategoryPercent = (amt, total) => {
+        if (total <= 0 || amt <= 0) return '0%';
+        if (amt >= total) return '100%';
+        const raw = (amt / total) * 100;
+        if (raw >= 99.99) return '99.99%';
+        if (raw > 99.9) return `${raw.toFixed(2)}%`;
+        if (raw < 0.01) return '<0.01%';
+        if (raw < 0.1) return `${raw.toFixed(2)}%`;
+        return `${raw.toFixed(1)}%`;
+    };
+
+    // Petakan warna unik sesuai masing-masing kategori
+    const usedExpColors = new Set();
+    const expAssignedColors = sortedExp.map(([cat]) => getCategoryChartColor(cat, usedExpColors));
+
+    const usedIncColors = new Set();
+    const incAssignedColors = sortedInc.map(([cat]) => getCategoryChartColor(cat, usedIncColors));
 
     // Render Progress List Pengeluaran
     if (sortedExp.length === 0) {
         expList.innerHTML = `<div class="text-center py-6 text-xs text-slate-400 font-bold">Belum ada pengeluaran pada periode ini.</div>`;
     } else {
         sortedExp.forEach(([cat, amt], idx) => {
-            const percent = totalExp > 0 ? ((amt / totalExp) * 100).toFixed(1) : 0;
+            const rawPct = totalExp > 0 ? (amt / totalExp) * 100 : 0;
+            const percentLabel = formatCategoryPercent(amt, totalExp);
+            const barWidth = amt > 0 ? Math.max(rawPct, 3) : 0;
             const style = getCategoryStyle(cat);
-            const dotColor = expColors[idx % expColors.length];
+            const dotColor = expAssignedColors[idx];
             expList.innerHTML += `
                 <div>
-                    <div class="flex justify-between items-center text-xs mb-1.5 font-bold">
-                        <span class="text-slate-700 dark:text-slate-200 flex items-center gap-2">
+                    <div class="flex flex-wrap justify-between items-center gap-x-2 gap-y-1 text-xs mb-1.5 font-bold">
+                        <span class="text-slate-700 dark:text-slate-200 flex items-center gap-1.5 min-w-0">
                             <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${dotColor}"></span>
-                            <i class="fa-solid ${style.i} ${style.c} w-3.5 text-center"></i> ${cat}
+                            <i class="fa-solid ${style.i} w-3.5 text-center shrink-0" style="color:${dotColor}"></i>
+                            <span class="truncate">${cat}</span>
                         </span>
-                        <span class="text-slate-600 dark:text-slate-300 font-extrabold">${formatRupiah(amt)} <span class="text-[10px] text-slate-400">(${percent}%)</span></span>
+                        <span class="text-slate-600 dark:text-slate-300 font-extrabold shrink-0 whitespace-nowrap flex items-center gap-1.5 ml-auto">
+                            <span>${formatRupiah(amt)}</span>
+                            <span class="px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-700/80 text-[10px] font-black text-slate-500 dark:text-slate-300">${percentLabel}</span>
+                        </span>
                     </div>
                     <div class="w-full bg-slate-100 dark:bg-slate-700/80 rounded-full h-2 overflow-hidden">
-                        <div class="h-full rounded-full transition-all duration-500" style="width: ${percent}%; background:${dotColor}"></div>
+                        <div class="h-full rounded-full transition-all duration-500" style="width: ${barWidth}%; background:${dotColor}"></div>
                     </div>
                 </div>
             `;
@@ -1406,32 +1527,38 @@ function updateCategoryPage(filtered) {
         incList.innerHTML = `<div class="text-center py-6 text-xs text-slate-400 font-bold">Belum ada pemasukan pada periode ini.</div>`;
     } else {
         sortedInc.forEach(([cat, amt], idx) => {
-            const percent = totalInc > 0 ? ((amt / totalInc) * 100).toFixed(1) : 0;
+            const rawPct = totalInc > 0 ? (amt / totalInc) * 100 : 0;
+            const percentLabel = formatCategoryPercent(amt, totalInc);
+            const barWidth = amt > 0 ? Math.max(rawPct, 3) : 0;
             const style = getCategoryStyle(cat);
-            const dotColor = incColors[idx % incColors.length];
+            const dotColor = incAssignedColors[idx];
             incList.innerHTML += `
                 <div>
-                    <div class="flex justify-between items-center text-xs mb-1.5 font-bold">
-                        <span class="text-slate-700 dark:text-slate-200 flex items-center gap-2">
+                    <div class="flex flex-wrap justify-between items-center gap-x-2 gap-y-1 text-xs mb-1.5 font-bold">
+                        <span class="text-slate-700 dark:text-slate-200 flex items-center gap-1.5 min-w-0">
                             <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${dotColor}"></span>
-                            <i class="fa-solid ${style.i} ${style.c} w-3.5 text-center"></i> ${cat}
+                            <i class="fa-solid ${style.i} w-3.5 text-center shrink-0" style="color:${dotColor}"></i>
+                            <span class="truncate">${cat}</span>
                         </span>
-                        <span class="text-slate-600 dark:text-slate-300 font-extrabold">${formatRupiah(amt)} <span class="text-[10px] text-slate-400">(${percent}%)</span></span>
+                        <span class="text-slate-600 dark:text-slate-300 font-extrabold shrink-0 whitespace-nowrap flex items-center gap-1.5 ml-auto">
+                            <span>${formatRupiah(amt)}</span>
+                            <span class="px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-700/80 text-[10px] font-black text-slate-500 dark:text-slate-300">${percentLabel}</span>
+                        </span>
                     </div>
                     <div class="w-full bg-slate-100 dark:bg-slate-700/80 rounded-full h-2 overflow-hidden">
-                        <div class="h-full rounded-full transition-all duration-500" style="width: ${percent}%; background:${dotColor}"></div>
+                        <div class="h-full rounded-full transition-all duration-500" style="width: ${barWidth}%; background:${dotColor}"></div>
                     </div>
                 </div>
             `;
         });
     }
 
-    // Render Donut Charts
-    renderCategoryDonut('expenseDonutChart', sortedExp, expColors, 'expense');
-    renderCategoryDonut('incomeDonutChart', sortedInc, incColors, 'income');
+    // Render Donut Charts sesuai warna tiap kategori
+    renderCategoryDonut('expenseDonutChart', sortedExp, expAssignedColors, 'expense');
+    renderCategoryDonut('incomeDonutChart', sortedInc, incAssignedColors, 'income');
 }
 
-function renderCategoryDonut(canvasId, entries, palette, kind) {
+function renderCategoryDonut(canvasId, entries, categoryColors, kind) {
     const canvas = document.getElementById(canvasId);
     if (!canvas) return;
 
@@ -1440,17 +1567,25 @@ function renderCategoryDonut(canvasId, entries, palette, kind) {
 
     const hasData = entries.length > 0;
     const labels = hasData ? entries.map(e => e[0]) : ['Kosong'];
-    const values = hasData ? entries.map(e => e[1]) : [1];
-    const colors = hasData ? entries.map((_, i) => palette[i % palette.length]) : ['#e2e8f0'];
+    const actualValues = hasData ? entries.map(e => Number(e[1] || 0)) : [1];
+    const totalActual = actualValues.reduce((sum, v) => sum + v, 0);
+
+    // Beri proporsi visual minimum (5% dari total) agar segmen kategori kecil tetap tampak berwarna di lingkaran
+    const minSlice = totalActual > 0 ? totalActual * 0.05 : 1;
+    const visualValues = hasData
+        ? actualValues.map(v => (v > 0 ? Math.max(v, minSlice) : 0))
+        : [1];
+
+    const colors = hasData ? categoryColors : ['#e2e8f0'];
 
     const chartInstance = new Chart(canvas, {
         type: 'doughnut',
         data: {
             labels,
             datasets: [{
-                data: values,
+                data: visualValues,
                 backgroundColor: colors,
-                borderWidth: 2,
+                borderWidth: 2.5,
                 borderColor: document.documentElement.classList.contains('dark') ? '#1e293b' : '#ffffff',
                 hoverOffset: hasData ? 6 : 0
             }]
@@ -1458,7 +1593,7 @@ function renderCategoryDonut(canvasId, entries, palette, kind) {
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            cutout: '68%',
+            cutout: '66%',
             plugins: {
                 legend: { display: false },
                 tooltip: {
@@ -1467,7 +1602,12 @@ function renderCategoryDonut(canvasId, entries, palette, kind) {
                     padding: 10,
                     cornerRadius: 10,
                     callbacks: {
-                        label: (ctx) => ` ${ctx.label}: ${formatRupiah(ctx.parsed)}`
+                        label: (ctx) => {
+                            const realVal = actualValues[ctx.dataIndex] || 0;
+                            const realPct = totalActual > 0 ? (realVal / totalActual) * 100 : 0;
+                            const pctText = realPct > 0 && realPct < 0.01 ? '<0.01%' : `${realPct.toFixed(2)}%`;
+                            return ` ${ctx.label}: ${formatRupiah(realVal)} (${pctText})`;
+                        }
                     }
                 }
             }
@@ -2152,67 +2292,45 @@ function normalizeExcelDate(rawDate) {
 
 async function resolveAutoWalletId(rawWalletName) {
     const cleanName = String(rawWalletName || '').trim();
+    const lowerName = cleanName.toLowerCase();
 
-    // 1. Jika kolom Dompet di Excel diisi, cari di daftar dompet (case-insensitive)
-    if (cleanName) {
-        const existing = (wallets || []).find(
-            w => String(w.name || '').trim().toLowerCase() === cleanName.toLowerCase()
-        );
-        if (existing) return existing;
-
-        // Buat dompet baru otomatis di Supabase jika namanya belum ada
-        let { data: created, error } = await db
-            .from('wallets')
-            .insert([{ user_id: currentUser.id, name: cleanName, initial_balance: 0 }])
-            .select()
-            .single();
-
-        if (error) {
-            const retry = await db
-                .from('wallets')
-                .insert([{ user_id: currentUser.id, name: cleanName }])
-                .select()
-                .single();
-            created = retry.data;
-        }
-
-        if (created) {
-            wallets.push(created);
-            return created;
-        }
+    // 1. Jika kolom Dompet kosong atau diisi "Tanpa Dompet" / "Saldo Utama" -> langsung ke Saldo Utama (wallet_id = null)
+    if (
+        !cleanName ||
+        cleanName === '-' ||
+        lowerName === 'tanpa dompet' ||
+        lowerName === 'saldo utama' ||
+        lowerName.includes('tanpa dompet')
+    ) {
+        return null;
     }
 
-    // 2. Jika kolom Dompet kosong, gunakan dompet yang sedang aktif di filter Dashboard
-    const activeFilterWallet = document.getElementById('filterWallet')?.value;
-    if (activeFilterWallet && activeFilterWallet !== 'all') {
-        const filteredWallet = (wallets || []).find(w => String(w.id) === String(activeFilterWallet));
-        if (filteredWallet) return filteredWallet;
-    }
+    // 2. Cari dompet yang sudah ada (case-insensitive)
+    const existing = (wallets || []).find(
+        w => String(w.name || '').trim().toLowerCase() === lowerName
+    );
+    if (existing) return existing;
 
-    // 3. Gunakan dompet utama (pertama) milik user
-    if (wallets && wallets.length > 0) {
-        return wallets[0];
-    }
-
-    // 4. Jika user belum punya dompet sama sekali, buat "Dompet Utama" otomatis
-    let { data: defaultWallet, error: defErr } = await db
+    // 3. Buat dompet baru otomatis dengan kolom 'balance: 0' sesuai struktur tabel wallets
+    let { data: created, error } = await db
         .from('wallets')
-        .insert([{ user_id: currentUser.id, name: 'Dompet Utama', initial_balance: 0 }])
+        .insert([{ user_id: currentUser.id, name: cleanName, balance: 0 }])
         .select()
         .single();
 
-    if (defErr) {
-        const retryDef = await db
+    if (error) {
+        const retry = await db
             .from('wallets')
-            .insert([{ user_id: currentUser.id, name: 'Dompet Utama' }])
+            .insert([{ user_id: currentUser.id, name: cleanName }])
             .select()
             .single();
-        defaultWallet = retryDef.data;
+        created = retry.data;
     }
 
-    if (defaultWallet) {
-        wallets.push(defaultWallet);
-        return defaultWallet;
+    if (created) {
+        created.balance = Number(created.balance || 0);
+        wallets.push(created);
+        return created;
     }
 
     return null;
@@ -2298,7 +2416,6 @@ async function importDataExcel(input) {
                 const matrix = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header: 1, defval: '' });
                 if (!matrix || matrix.length === 0) continue;
 
-                // Deteksi baris header otomatis
                 let headerRowIdx = -1;
                 let colMap = {};
 
@@ -2360,13 +2477,20 @@ async function importDataExcel(input) {
             }
 
             const rowsToInsert = [];
-            const usedWalletNames = new Set();
+            const walletDeltas = {};
+            const targetLabels = new Set();
 
             for (const item of parsedRows) {
                 const walletObj = await resolveAutoWalletId(item.rawWallet);
                 const categoryId = await resolveAutoCategoryId(item.rawCategory, item.type);
+                const signedAmount = item.type === 'income' ? item.amount : -item.amount;
 
-                if (walletObj) usedWalletNames.add(walletObj.name);
+                if (walletObj) {
+                    targetLabels.add(walletObj.name);
+                    walletDeltas[walletObj.id] = (walletDeltas[walletObj.id] || 0) + signedAmount;
+                } else {
+                    targetLabels.add('Saldo Utama (Tanpa Dompet)');
+                }
 
                 rowsToInsert.push({
                     user_id: currentUser.id,
@@ -2379,16 +2503,27 @@ async function importDataExcel(input) {
                 });
             }
 
+            // 1. Simpan seluruh transaksi ke Supabase
             const { error: insertErr } = await db.from('transactions').insert(rowsToInsert);
             if (insertErr) throw insertErr;
 
-            // Muat ulang seluruh data dompet & transaksi di layar
+            // 2. Perbarui saldo masing-masing dompet yang terpakai di Supabase agar Saldo Utama & Dompet sinkron
+            for (const [wId, delta] of Object.entries(walletDeltas)) {
+                const wObj = (wallets || []).find(w => String(w.id) === String(wId));
+                if (wObj) {
+                    const updatedBalance = Number(wObj.balance || 0) + delta;
+                    await db.from('wallets').update({ balance: updatedBalance }).eq('id', wObj.id);
+                    wObj.balance = updatedBalance;
+                }
+            }
+
+            // 3. Muat ulang seluruh data & ringkasan dashboard
             if (typeof loadData === 'function') await loadData();
             else if (typeof fetchAllData === 'function') await fetchAllData();
             else if (typeof init === 'function') await init();
 
-            const targetWallets = Array.from(usedWalletNames).join(', ') || 'Dompet Utama';
-            alert(`Berhasil mengimpor ${rowsToInsert.length} transaksi ke dompet: ${targetWallets}.`);
+            const targetSummary = Array.from(targetLabels).join(', ') || 'Saldo Utama';
+            alert(`Berhasil mengimpor ${rowsToInsert.length} transaksi ke: ${targetSummary}. Saldo Utama telah diperbarui otomatis.`);
         } catch (err) {
             console.error('Import Excel Error:', err);
             alert('Gagal mengimpor file Excel: ' + (err.message || err));

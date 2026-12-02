@@ -1766,3 +1766,7 @@ body.is-vvip .modern-toast.is-info .modern-toast-icon {
 .modern-toast.is-warning .modern-toast-progress { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
 .modern-toast.is-info .modern-toast-progress { background: linear-gradient(90deg, var(--color-500), var(--color-600)); }
 body.is-vvip .modern-toast.is-info .modern-toast-progress { background: linear-gradient(90deg, #f59e0b, #fde047) !important; }
+
+.grid > div {
+    min-width: 0;
+}
