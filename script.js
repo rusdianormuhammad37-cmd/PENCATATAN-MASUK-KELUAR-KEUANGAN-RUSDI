@@ -735,14 +735,22 @@ function applyFilter() {
 
 function updateSummary(filtered) {
     let totalWalletBalance = 0;
-    wallets.forEach(w => totalWalletBalance += Number(w.balance));
+    wallets.forEach(w => totalWalletBalance += Number(w.balance || 0));
 
-    let netTransactions = 0;
+    // Hitung transaksi yang memakai "Tanpa Dompet (Langsung Saldo Utama)"
+    let netUnassignedTransactions = 0;
+    let netAllTransactions = 0;
     transactions.forEach(t => {
-        netTransactions += t.type === 'income' ? Number(t.amount) : -Number(t.amount);
+        const signedAmt = t.type === 'income' ? Number(t.amount) : -Number(t.amount);
+        netAllTransactions += signedAmt;
+        if (!t.wallet_id) {
+            netUnassignedTransactions += signedAmt;
+        }
     });
 
-    const totalBalance = wallets.length > 0 ? (totalWalletBalance + netTransactions) : netTransactions;
+    const totalBalance = wallets.length > 0
+        ? (totalWalletBalance + netUnassignedTransactions)
+        : netAllTransactions;
 
     let inc = 0;
     let exp = 0;
@@ -1546,43 +1554,78 @@ async function deleteTx(id) {
 // ============================================================================
 // 12. FITUR VVIP: UTANG & PIUTANG, TARGET IMPIAN, SEDEKAH
 // ============================================================================
+// Helper penyimpanan pilihan dompet/tanpa dompet untuk catatan utang
+function getDebtWalletMap() {
+    try {
+        return JSON.parse(localStorage.getItem('ngaturduit_debt_wallets') || '{}');
+    } catch (e) {
+        return {};
+    }
+}
+
+function saveDebtWalletLink(debtId, walletId) {
+    if (!debtId) return;
+    const map = getDebtWalletMap();
+    map[debtId] = walletId || null;
+    localStorage.setItem('ngaturduit_debt_wallets', JSON.stringify(map));
+}
+
+function getResolvedDebtWalletId(debt) {
+    if (!debt) return null;
+    if (debt.wallet_id !== undefined && debt.wallet_id !== null && debt.wallet_id !== '') {
+        return debt.wallet_id;
+    }
+    const map = getDebtWalletMap();
+    return map[debt.id] || null;
+}
+
 async function submitDebtForm() {
     if (!currentUser) return;
     const person_name = document.getElementById('debtPerson').value.trim();
     const type = document.getElementById('debtType').value;
     const amount = parseRupiah(document.getElementById('debtAmount').value);
     const due_date = document.getElementById('debtDueDate').value;
-    const wallet_id = document.getElementById('debtWalletSelect').value || null;
+    const rawWallet = document.getElementById('debtWalletSelect')?.value || '';
+    const wallet_id = (rawWallet === '' || rawWallet === 'null') ? null : rawWallet;
 
     if (!person_name || amount <= 0 || !due_date) {
         return await showCustomModal({ title: "Perhatian", message: "Harap isi semua kolom!" });
     }
 
-    if (wallet_id) {
-        const targetWallet = wallets.find(w => w.id === wallet_id);
-        if (targetWallet) {
-            const newBalance = type === 'payable' ? Number(targetWallet.balance) + amount : Number(targetWallet.balance) - amount;
-            await db.from('wallets').update({ balance: newBalance }).eq('id', targetWallet.id);
-            targetWallet.balance = newBalance;
-        }
-    }
-
-    const { data } = await db.from('debts').insert([{
+    const basePayload = {
         user_id: currentUser.id,
         person_name,
         type,
         amount,
         due_date,
         status: 'unpaid'
-    }]).select();
+    };
 
-    if (data) debts.push(data[0]);
+    // Simpan ke Supabase (mendukung tabel dengan maupun tanpa kolom wallet_id)
+    let { data, error } = await db.from('debts').insert([{ ...basePayload, wallet_id }]).select();
+    if (error) {
+        const retry = await db.from('debts').insert([basePayload]).select();
+        data = retry.data;
+        error = retry.error;
+    }
+
+    if (error) {
+        return await showCustomModal({ title: "Gagal Menyimpan", message: error.message });
+    }
+
+    if (data && data[0]) {
+        data[0].wallet_id = wallet_id;
+        saveDebtWalletLink(data[0].id, wallet_id);
+        debts.push(data[0]);
+    }
 
     document.getElementById('debtForm').reset();
-    renderWalletCards();
+    updateSpecificWalletOptions();
     renderDebtPage();
     applyFilter();
-    await showCustomModal({ title: "Berhasil", message: "Catatan utang/piutang berhasil disimpan." });
+
+    const sumberInfo = wallet_id ? `Dompet ${getWalletName(wallet_id)}` : 'Tanpa Dompet (Saldo Utama)';
+    alert(`Catatan utang/piutang berhasil disimpan (${sumberInfo}). Saldo akan otomatis disesuaikan saat ditandai Lunas.`);
 }
 
 function renderDebtPage() {
@@ -1599,6 +1642,8 @@ function renderDebtPage() {
     debts.forEach(d => {
         const isPayable = d.type === 'payable';
         const isOverdue = d.status === 'unpaid' && new Date(d.due_date) < today;
+        const linkedWalletId = getResolvedDebtWalletId(d);
+        const walletLabel = linkedWalletId ? getWalletName(linkedWalletId) : 'Tanpa Dompet (Saldo Utama)';
 
         const typeBadge = isPayable
             ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-rose-500/10 border border-rose-500/20 text-rose-500 text-[10px] rounded-lg font-extrabold uppercase"><i class="fa-solid fa-arrow-down-left text-[9px]"></i> Saya Ngutang</span>`
@@ -1610,7 +1655,10 @@ function renderDebtPage() {
 
         listEl.innerHTML += `
             <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-700/30 transition-colors">
-                <td class="px-5 py-4 font-extrabold text-slate-800 dark:text-white">${d.person_name}</td>
+                <td class="px-5 py-4">
+                    <p class="font-extrabold text-slate-800 dark:text-white">${d.person_name}</p>
+                    <p class="text-[10px] font-semibold text-slate-400 mt-0.5"><i class="fa-solid fa-wallet mr-1 text-theme-500"></i>${walletLabel}</p>
+                </td>
                 <td class="px-5 py-4">${typeBadge}</td>
                 <td class="px-5 py-4 text-right font-black ${isPayable ? 'text-rose-500' : 'text-emerald-500'}">${formatRupiah(d.amount)}</td>
                 <td class="px-5 py-4 text-xs font-bold ${isOverdue ? 'text-rose-500' : 'text-slate-500 dark:text-slate-400'}">${new Date(d.due_date).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })} ${isOverdue ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-rose-500/15 text-[9px] font-black uppercase">Tempo</span>' : ''}</td>
@@ -1623,15 +1671,65 @@ function renderDebtPage() {
 
 async function toggleDebtStatus(id, newStatus) {
     if (!currentUser) return;
-    const debt = debts.find(d => d.id === id);
-    if (!debt) return;
+    const debt = debts.find(d => String(d.id) === String(id));
+    if (!debt || debt.status === newStatus) return;
 
-    await db.from('debts').update({ status: newStatus }).eq('id', id);
+    const amount = Number(debt.amount || 0);
+    const isPayable = debt.type === 'payable'; // 'payable' = Saya Ngutang -> Pengeluaran (saldo berkurang)
+    const txType = isPayable ? 'expense' : 'income';
+    const walletId = getResolvedDebtWalletId(debt);
+    const targetWallet = walletId ? wallets.find(w => String(w.id) === String(walletId)) : null;
+
+    // 1. Update status menjadi Lunas di database
+    const { error: debtErr } = await db.from('debts').update({ status: newStatus }).eq('id', id);
+    if (debtErr) {
+        return alert('Gagal memperbarui status utang: ' + debtErr.message);
+    }
     debt.status = newStatus;
+
+    // 2. Catat mutasi ke tabel transactions agar Saldo Utama otomatis berkurang/bertambah
+    const matchedCat = categories.find(c =>
+        c.type === txType && /utang|piutang|cicilan|tagihan/i.test(c.name || '')
+    ) || categories.find(c => c.type === txType) || categories[0];
+
+    const todayIso = new Date().toISOString().split('T')[0];
+    const descText = isPayable
+        ? `Pelunasan Utang: ${debt.person_name}`
+        : `Pelunasan Piutang: ${debt.person_name}`;
+
+    const { data: txInserted } = await db.from('transactions').insert([{
+        user_id: currentUser.id,
+        type: txType,
+        category_id: matchedCat ? matchedCat.id : null,
+        wallet_id: targetWallet ? targetWallet.id : null,
+        amount: amount,
+        description: descText,
+        date: todayIso
+    }]).select();
+
+    if (txInserted && txInserted[0]) {
+        transactions.push(txInserted[0]);
+    }
+
+    // 3. Jika memakai dompet tertentu, kurangi / tambah saldo dompet tersebut di database
+    if (targetWallet) {
+        const delta = isPayable ? -amount : amount;
+        const updatedWalletBalance = Number(targetWallet.balance || 0) + delta;
+        await db.from('wallets').update({ balance: updatedWalletBalance }).eq('id', targetWallet.id);
+        targetWallet.balance = updatedWalletBalance;
+    }
+
     renderWalletCards();
     updateSpecificWalletOptions();
     renderDebtPage();
     applyFilter();
+
+    const targetText = targetWallet
+        ? `Saldo Utama & Dompet ${targetWallet.name}`
+        : 'Saldo Utama (Tanpa Dompet)';
+    const arahText = isPayable ? 'berkurang' : 'bertambah';
+
+    alert(`Berhasil ditandai Lunas! ${targetText} otomatis ${arahText} sebesar ${formatRupiah(amount)}.`);
 }
 
 async function deleteDebt(id) {
@@ -2458,6 +2556,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Submit Form Sedekah
+    // Submit Form Sedekah
     const charityForm = document.getElementById('charityForm');
     if (charityForm) {
         charityForm.addEventListener('submit', async (e) => {
@@ -2466,16 +2565,49 @@ document.addEventListener('DOMContentLoaded', () => {
             try {
                 const type = document.getElementById('charityType').value;
                 const amount = parseRupiah(document.getElementById('charityAmount').value);
+                const rawWallet = document.getElementById('charityWalletSelect')?.value || '';
+                const wallet_id = (rawWallet === '' || rawWallet === 'null') ? null : rawWallet;
+                const todayIso = new Date().toISOString().split('T')[0];
+
                 const { data } = await db.from('charity_records').insert([{
                     type,
                     amount,
-                    date: new Date().toISOString().split('T')[0],
+                    date: todayIso,
                     user_id: currentUser.id
                 }]).select();
                 if (data) charityRecords.push(data[0]);
+
+                // Catat sebagai pengeluaran agar Saldo Utama & Dompet ikut berkurang
+                const sedekahCat = categories.find(c => c.type === 'expense' && /sedekah|amal|zakat/i.test(c.name || ''))
+                    || categories.find(c => c.type === 'expense')
+                    || categories[0];
+
+                const { data: txData } = await db.from('transactions').insert([{
+                    user_id: currentUser.id,
+                    type: 'expense',
+                    category_id: sedekahCat ? sedekahCat.id : null,
+                    wallet_id,
+                    amount,
+                    description: `Sedekah: ${type}`,
+                    date: todayIso
+                }]).select();
+                if (txData && txData[0]) transactions.push(txData[0]);
+
+                if (wallet_id) {
+                    const targetWallet = wallets.find(w => String(w.id) === String(wallet_id));
+                    if (targetWallet) {
+                        const newBal = Number(targetWallet.balance || 0) - amount;
+                        await db.from('wallets').update({ balance: newBal }).eq('id', wallet_id);
+                        targetWallet.balance = newBal;
+                    }
+                }
+
                 charityForm.reset();
+                renderWalletCards();
+                updateSpecificWalletOptions();
                 renderCharityPage();
-                await showCustomModal({ title: "Berhasil", message: "Sedekah berhasil dicatat." });
+                applyFilter();
+                await showCustomModal({ title: "Berhasil", message: "Sedekah berhasil dicatat dan saldo telah disesuaikan." });
             } catch (err) {
                 await showCustomModal({ title: "Gagal", message: err.message });
             }
