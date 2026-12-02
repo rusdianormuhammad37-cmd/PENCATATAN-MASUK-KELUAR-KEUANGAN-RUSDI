@@ -103,6 +103,7 @@ function toggleSidebar() {
         sidebar.classList.toggle('border-r');
         sidebar.style.width = sidebar.classList.contains('lg:-translate-x-full') ? '0px' : '260px';
     } else {
+        sidebar.style.width = '260px';
         if (sidebar.classList.contains('-translate-x-full')) {
             sidebar.classList.remove('-translate-x-full');
             overlay.classList.remove('hidden');
@@ -114,6 +115,25 @@ function toggleSidebar() {
         }
     }
 }
+
+// Reset state sidebar otomatis jika ukuran layar berubah antara HP dan Laptop
+window.addEventListener('resize', () => {
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('mobileSidebarOverlay');
+    if (!sidebar) return;
+
+    if (window.innerWidth >= 1024) {
+        overlay?.classList.add('hidden');
+        overlay?.classList.remove('opacity-100');
+        sidebar.classList.remove('-translate-x-full');
+        if (!sidebar.classList.contains('lg:-translate-x-full')) {
+            sidebar.style.width = '260px';
+        }
+    } else {
+        sidebar.style.width = '260px';
+        sidebar.classList.add('-translate-x-full');
+    }
+});
 
 function switchPage(page) {
     if (['debt', 'savings', 'charity'].includes(page) && localStorage.getItem('is_vvip_unlocked') !== 'true') {
@@ -2988,14 +3008,18 @@ function positionModernPopup(menu, trigger) {
     if (spaceBelow < menuHeight && spaceAbove > spaceBelow) {
         menu.style.top = `${Math.max(12, rect.top - menuHeight - 6)}px`;
     } else {
-        menu.style.top = `${rect.bottom + 6}px`;
+        menu.style.top = `${Math.min(window.innerHeight - menuHeight - 12, rect.bottom + 6)}px`;
     }
 
-    let leftPos = rect.left;
-    if (leftPos + menuWidth > window.innerWidth - 12) {
-        leftPos = window.innerWidth - menuWidth - 12;
+    if (window.innerWidth <= 640) {
+        menu.style.left = `${Math.max(12, (window.innerWidth - menuWidth) / 2)}px`;
+    } else {
+        let leftPos = rect.left;
+        if (leftPos + menuWidth > window.innerWidth - 12) {
+            leftPos = window.innerWidth - menuWidth - 12;
+        }
+        menu.style.left = `${Math.max(12, leftPos)}px`;
     }
-    menu.style.left = `${Math.max(12, leftPos)}px`;
 }
 
 function openModernDateMenu(inputEl, trigger) {

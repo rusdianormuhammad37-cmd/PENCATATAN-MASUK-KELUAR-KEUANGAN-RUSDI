@@ -54,7 +54,7 @@
         };
     </script>
 </head>
-<body class="text-slate-600 dark:text-slate-300 font-sans antialiased bg-[#f4f7fb] dark:bg-slate-900 h-screen overflow-hidden transition-colors duration-300">
+<body class="text-slate-600 dark:text-slate-300 font-sans antialiased bg-[#f4f7fb] dark:bg-slate-900 h-[100dvh] overflow-hidden transition-colors duration-300">
 
     <!-- ===================================================================
          1. HALAMAN LOGIN & REGISTRASI
@@ -84,7 +84,7 @@
             </div>
 
             <!-- Panel Kanan (Form Login) -->
-            <div class="md:w-1/2 p-8 sm:p-12 lg:p-16 flex flex-col justify-center bg-white dark:bg-slate-800 relative">
+            <div class="w-full md:w-1/2 p-6 sm:p-12 lg:p-16 flex flex-col justify-center bg-white dark:bg-slate-800 relative">
                 <div class="text-center mb-8 md:hidden">
                     <div class="w-14 h-14 bg-gradient-to-br from-theme-400 to-theme-600 text-white rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg shadow-theme-500/30">
                         <i class="fa-solid fa-wallet text-xl"></i>
@@ -135,7 +135,7 @@
     <!-- ===================================================================
          2. APLIKASI UTAMA
     ==================================================================== -->
-    <div id="mainApp" class="hidden h-screen w-full flex overflow-hidden">
+    <div id="mainApp" class="hidden h-[100dvh] w-full flex overflow-hidden">
 
         <!-- Overlay Sidebar Mobile -->
         <div id="mobileSidebarOverlay" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 lg:hidden hidden transition-opacity opacity-0"></div>
@@ -296,7 +296,7 @@
                         </div>
                     </div>
 
-                    <!-- Banner VVIP (Ukuran sudah disesuaikan agar proporsional & tidak terlalu tinggi) -->
+                    <!-- Banner VVIP -->
                     <div class="vvip-feature bg-gradient-to-r from-slate-800 via-[#232736] to-[#3a2a14] rounded-[1.5rem] py-5 px-6 sm:py-6 sm:px-8 shadow-xl relative overflow-hidden border border-amber-400/40 flex flex-col justify-center">
                         <div class="absolute -right-10 -top-24 w-64 h-64 bg-amber-400 rounded-full blur-[85px] opacity-20 pointer-events-none"></div>
                         <div class="absolute right-8 top-1/2 -translate-y-1/2 opacity-15 pointer-events-none hidden sm:block">
@@ -465,7 +465,7 @@
                             </div>
                         </div>
 
-                        <div id="dashboardFilterDock" class="flex flex-wrap items-center gap-2 bg-slate-100/90 dark:bg-slate-900/90 p-1.5 rounded-full border border-slate-200/80 dark:border-slate-700/80">
+                        <div id="dashboardFilterDock" class="w-full lg:w-auto flex flex-wrap items-center gap-2 bg-slate-100/90 dark:bg-slate-900/90 p-2 rounded-2xl sm:rounded-full border border-slate-200/80 dark:border-slate-700/80">
                             <div class="relative">
                                 <select id="filterMode" onchange="changeFilterMode(this.value)" class="appearance-none bg-gradient-to-r from-theme-500 to-theme-600 text-white text-xs font-extrabold pl-4 pr-9 py-2 rounded-full shadow-sm outline-none cursor-pointer transition-all duration-200">
                                     <option value="month" class="bg-white dark:bg-slate-800 text-slate-700 dark:text-white font-semibold">Bulanan</option>
@@ -483,9 +483,9 @@
                                 <i class="fa-solid fa-chevron-down text-[10px] text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                             </div>
 
-                            <div id="dashboardSearchBox" class="flex items-center bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 rounded-full px-3.5 py-1.5 shadow-sm">
+                            <div id="dashboardSearchBox" class="w-full sm:w-auto flex items-center bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 rounded-full px-3.5 py-2 sm:py-1.5 shadow-sm">
                                 <i class="fa-solid fa-magnifying-glass text-[11px] text-slate-400 mr-2"></i>
-                                <input type="text" id="searchInput" oninput="applyFilter()" placeholder="Cari transaksi..." class="bg-transparent text-xs font-semibold text-slate-700 dark:text-slate-200 outline-none w-28 sm:w-40">
+                                <input type="text" id="searchInput" oninput="applyFilter()" placeholder="Cari transaksi..." class="bg-transparent text-xs font-semibold text-slate-700 dark:text-slate-200 outline-none w-full sm:w-40">
                             </div>
                         </div>
                     </div>
@@ -577,207 +577,195 @@
                 </div>
 
                 <!-- ===========================================================
-                        HALAMAN 2: STATISTIK & REKAP (UPGRADED)
-                    ============================================================ -->
-                    <div id="page-category" class="hidden flex-col gap-6 max-w-7xl mx-auto">
+                     HALAMAN 2: STATISTIK & REKAP
+                ============================================================ -->
+                <div id="page-category" class="hidden flex-col gap-6 max-w-7xl mx-auto">
 
-                        <!-- Header & Quick Period Filter -->
-                        <div class="bg-white dark:bg-slate-800 rounded-[1.5rem] p-4 sm:p-5 border border-slate-200/80 dark:border-slate-700/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                            <div class="flex items-center gap-3">
-                                <div class="w-10 h-10 rounded-xl bg-theme-500/10 border border-theme-500/25 flex items-center justify-center text-theme-500 shrink-0">
-                                    <i class="fa-solid fa-chart-line text-sm"></i>
-                                </div>
-                                <div>
-                                    <h3 class="text-base sm:text-lg font-black text-slate-800 dark:text-white leading-tight">Analitik & Performa Keuangan</h3>
-                                    <p class="text-xs text-slate-400 mt-0.5">Pantau rasio tabungan, tren arus kas, dan distribusi kategori Anda</p>
-                                </div>
+                    <!-- Header & Quick Period Filter -->
+                    <div class="bg-white dark:bg-slate-800 rounded-[1.5rem] p-4 sm:p-5 border border-slate-200/80 dark:border-slate-700/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-theme-500/10 border border-theme-500/25 flex items-center justify-center text-theme-500 shrink-0">
+                                <i class="fa-solid fa-chart-line text-sm"></i>
                             </div>
-
-                            <div class="flex flex-wrap items-center gap-2 bg-slate-100/90 dark:bg-slate-900/90 p-1.5 rounded-full border border-slate-200/80 dark:border-slate-700/80">
-                                <div class="relative">
-                                    <select id="statFilterMode" onchange="changeFilterMode(this.value)" class="appearance-none bg-gradient-to-r from-theme-500 to-theme-600 text-white text-xs font-extrabold pl-4 pr-9 py-2 rounded-full shadow-sm outline-none cursor-pointer transition-all duration-200">
-                                        <option value="month" class="bg-white dark:bg-slate-800 text-slate-700 dark:text-white font-semibold">Bulanan</option>
-                                        <option value="year" class="bg-white dark:bg-slate-800 text-slate-700 dark:text-white font-semibold">Tahunan</option>
-                                        <option value="all" class="bg-white dark:bg-slate-800 text-slate-700 dark:text-white font-semibold">Semua Periode</option>
-                                    </select>
-                                    <i class="fa-solid fa-chevron-down text-[10px] text-white vvip-chevron absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                                </div>
-
-                                <input type="month" id="statFilterMonth" onchange="syncPeriodFilter('stat')" onclick="try{this.showPicker()}catch(e){}" class="px-4 py-1.5 text-xs font-bold bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 rounded-full outline-none text-slate-700 dark:text-slate-200 shadow-sm cursor-pointer transition-all duration-200">
-
-                                <div id="statFilterYearWrap" class="relative hidden">
-                                    <i class="fa-regular fa-calendar text-xs text-theme-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                                    <select id="statFilterYear" onchange="syncPeriodFilter('stat')" class="appearance-none pl-9 pr-8 py-1.5 text-xs font-bold bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 rounded-full outline-none text-slate-700 dark:text-slate-200 shadow-sm cursor-pointer transition-all duration-200"></select>
-                                    <i class="fa-solid fa-chevron-down text-[10px] text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                                </div>
+                            <div>
+                                <h3 class="text-base sm:text-lg font-black text-slate-800 dark:text-white leading-tight">Analitik & Performa Keuangan</h3>
+                                <p class="text-xs text-slate-400 mt-0.5">Pantau rasio tabungan, tren arus kas, dan distribusi kategori Anda</p>
                             </div>
                         </div>
 
-                        <!-- 4 Kartu KPI Summary -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                            <!-- KPI 1: Pemasukan -->
-                            <div class="vvip-hover-card bg-white dark:bg-slate-800 rounded-[1.5rem] p-5 border border-slate-200/80 dark:border-slate-700 shadow-sm flex flex-col justify-between relative overflow-hidden">
-                                <div class="flex items-center justify-between mb-3">
-                                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Total Pemasukan</span>
-                                    <div class="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-                                        <i class="fa-solid fa-arrow-trend-up text-sm"></i>
-                                    </div>
-                                </div>
-                                <h4 id="statTotalIncome" class="text-xl sm:text-2xl font-black text-emerald-600 dark:text-emerald-400 tracking-tight">Rp 0</h4>
-                                <p id="statIncomeCount" class="text-[11px] font-semibold text-slate-400 mt-2">0 transaksi masuk</p>
+                        <div class="flex flex-wrap items-center gap-2 bg-slate-100/90 dark:bg-slate-900/90 p-1.5 rounded-full border border-slate-200/80 dark:border-slate-700/80">
+                            <div class="relative">
+                                <select id="statFilterMode" onchange="changeFilterMode(this.value)" class="appearance-none bg-gradient-to-r from-theme-500 to-theme-600 text-white text-xs font-extrabold pl-4 pr-9 py-2 rounded-full shadow-sm outline-none cursor-pointer transition-all duration-200">
+                                    <option value="month" class="bg-white dark:bg-slate-800 text-slate-700 dark:text-white font-semibold">Bulanan</option>
+                                    <option value="year" class="bg-white dark:bg-slate-800 text-slate-700 dark:text-white font-semibold">Tahunan</option>
+                                    <option value="all" class="bg-white dark:bg-slate-800 text-slate-700 dark:text-white font-semibold">Semua Periode</option>
+                                </select>
+                                <i class="fa-solid fa-chevron-down text-[10px] text-white vvip-chevron absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                             </div>
 
-                            <!-- KPI 2: Pengeluaran -->
-                            <div class="vvip-hover-card bg-white dark:bg-slate-800 rounded-[1.5rem] p-5 border border-slate-200/80 dark:border-slate-700 shadow-sm flex flex-col justify-between relative overflow-hidden">
-                                <div class="flex items-center justify-between mb-3">
-                                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Total Pengeluaran</span>
-                                    <div class="w-9 h-9 rounded-xl bg-rose-50 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400 flex items-center justify-center">
-                                        <i class="fa-solid fa-arrow-trend-down text-sm"></i>
-                                    </div>
-                                </div>
-                                <h4 id="statTotalExpense" class="text-xl sm:text-2xl font-black text-rose-600 dark:text-rose-400 tracking-tight">Rp 0</h4>
-                                <p id="statExpenseCount" class="text-[11px] font-semibold text-slate-400 mt-2">0 transaksi keluar</p>
+                            <input type="month" id="statFilterMonth" onchange="syncPeriodFilter('stat')" onclick="try{this.showPicker()}catch(e){}" class="px-4 py-1.5 text-xs font-bold bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 rounded-full outline-none text-slate-700 dark:text-slate-200 shadow-sm cursor-pointer transition-all duration-200">
+
+                            <div id="statFilterYearWrap" class="relative hidden">
+                                <i class="fa-regular fa-calendar text-xs text-theme-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                                <select id="statFilterYear" onchange="syncPeriodFilter('stat')" class="appearance-none pl-9 pr-8 py-1.5 text-xs font-bold bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 rounded-full outline-none text-slate-700 dark:text-slate-200 shadow-sm cursor-pointer transition-all duration-200"></select>
+                                <i class="fa-solid fa-chevron-down text-[10px] text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                             </div>
-
-                            <!-- KPI 3: Arus Kas Bersih -->
-                            <div class="vvip-hover-card bg-white dark:bg-slate-800 rounded-[1.5rem] p-5 border border-slate-200/80 dark:border-slate-700 shadow-sm flex flex-col justify-between relative overflow-hidden">
-                                <div class="flex items-center justify-between mb-3">
-                                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Arus Kas Bersih</span>
-                                    <div class="w-9 h-9 rounded-xl bg-theme-50 dark:bg-theme-900/30 text-theme-600 dark:text-theme-400 flex items-center justify-center">
-                                        <i class="fa-solid fa-scale-balanced text-sm"></i>
-                                    </div>
-                                </div>
-                                <h4 id="statNetCashflow" class="text-xl sm:text-2xl font-black text-slate-800 dark:text-white tracking-tight">Rp 0</h4>
-                                <div class="mt-2">
-                                    <span id="statNetBadge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 dark:bg-slate-700 text-slate-500">Seimbang</span>
-                                </div>
-                            </div>
-
-                            <!-- KPI 4: Rasio Tabungan -->
-                            <div class="vvip-hover-card bg-white dark:bg-slate-800 rounded-[1.5rem] p-5 border border-slate-200/80 dark:border-slate-700 shadow-sm flex flex-col justify-between relative overflow-hidden">
-                                <div class="flex items-center justify-between mb-3">
-                                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Rasio Tabungan</span>
-                                    <div class="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 flex items-center justify-center">
-                                        <i class="fa-solid fa-piggy-bank text-sm"></i>
-                                    </div>
-                                </div>
-                                <div class="flex items-baseline gap-2">
-                                    <h4 id="statSavingsRate" class="text-xl sm:text-2xl font-black text-theme-600 dark:text-theme-400 tracking-tight">0%</h4>
-                                    <span class="text-[10px] font-bold text-slate-400">dari pemasukan</span>
-                                </div>
-                                <div class="mt-2">
-                                    <span id="statHealthBadge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 dark:bg-slate-700 text-slate-500">Belum ada data</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Grafik Arus Kas & Rekapitulasi Keuangan -->
-                        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
-
-                            <!-- Grafik Arus Kas (7 Kolom di layar besar) -->
-                            <div class="xl:col-span-7 bg-white dark:bg-slate-800 rounded-[1.75rem] shadow-sm border border-slate-200/80 dark:border-slate-700 p-6 flex flex-col justify-between">
-                                <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-100 dark:border-slate-700/70">
-                                    <div>
-                                        <h3 id="chartTitleLabel" class="font-black text-slate-800 dark:text-white text-base sm:text-lg">Grafik Arus Kas Harian</h3>
-                                        <p class="text-xs text-slate-400">Perbandingan visual pemasukan & pengeluaran</p>
-                                    </div>
-
-                                    <!-- Switcher Jenis Grafik (Batang / Garis) -->
-                                    <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-900 p-1 rounded-xl border border-slate-200/80 dark:border-slate-700">
-                                        <button type="button" onclick="switchChartType('bar')" id="chartTypeBtn-bar" class="px-3 py-1.5 text-xs font-extrabold rounded-lg bg-white dark:bg-slate-700 text-theme-600 dark:text-theme-300 shadow-sm flex items-center gap-1.5 transition-all">
-                                            <i class="fa-solid fa-chart-column text-[11px]"></i> Batang
-                                        </button>
-                                        <button type="button" onclick="switchChartType('line')" id="chartTypeBtn-line" class="px-3 py-1.5 text-xs font-bold rounded-lg text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 flex items-center gap-1.5 transition-all">
-                                            <i class="fa-solid fa-chart-area text-[11px]"></i> Tren Garis
-                                        </button>
-                                    </div>
-                                </div>
-
-                                <div class="relative h-80 w-full">
-                                    <canvas id="dashboardChart"></canvas>
-                                </div>
-                            </div>
-
-                            <!-- Tabel Rekapitulasi Keuangan (5 Kolom di layar besar) -->
-                            <div class="xl:col-span-5 bg-white dark:bg-slate-800 rounded-[1.75rem] shadow-sm border border-slate-200/80 dark:border-slate-700 p-6 flex flex-col">
-                                <div class="flex flex-wrap justify-between items-center gap-3 mb-5 pb-4 border-b border-slate-100 dark:border-slate-700/70">
-                                    <div>
-                                        <h3 class="font-black text-slate-800 dark:text-white text-base sm:text-lg">Rekapitulasi Keuangan</h3>
-                                        <p class="text-xs text-slate-400">Ringkasan mutasi per rentang waktu</p>
-                                    </div>
-                                    <div class="flex bg-slate-100 dark:bg-slate-900 p-1 rounded-xl border border-slate-200/80 dark:border-slate-700">
-                                        <button type="button" onclick="switchRekapTab('daily')" id="rekapBtn-daily" class="px-3 py-1.5 text-xs font-extrabold rounded-lg bg-white dark:bg-slate-700 shadow-sm text-theme-600 dark:text-theme-300 transition-all">Harian</button>
-                                        <button type="button" onclick="switchRekapTab('monthly')" id="rekapBtn-monthly" class="px-3 py-1.5 text-xs font-bold rounded-lg text-slate-500 transition-all">Bulanan</button>
-                                        <button type="button" onclick="switchRekapTab('yearly')" id="rekapBtn-yearly" class="px-3 py-1.5 text-xs font-bold rounded-lg text-slate-500 transition-all">Tahunan</button>
-                                    </div>
-                                </div>
-
-                                <div class="overflow-x-auto overflow-y-auto max-h-80 custom-scrollbar rounded-xl border border-slate-100 dark:border-slate-700/70 flex-1">
-                                    <table class="w-full text-left border-collapse">
-                                        <thead class="sticky top-0 z-10">
-                                            <tr class="bg-slate-50 dark:bg-slate-900 border-b border-slate-100 dark:border-slate-700 text-[10px] uppercase tracking-wider text-slate-400 font-extrabold">
-                                                <th class="px-4 py-3" id="rekapHeaderPeriode">Tanggal</th>
-                                                <th class="px-4 py-3 text-right">Masuk / Keluar</th>
-                                                <th class="px-4 py-3 text-right">Selisih (Net)</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="rekapTableBody" class="divide-y divide-slate-100 dark:divide-slate-700/60 text-xs font-semibold"></tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Distribusi Pengeluaran & Sumber Pemasukan (Donut Chart + Progress Bars) -->
-                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-
-                            <!-- Kartu Distribusi Pengeluaran -->
-                            <div class="bg-white dark:bg-slate-800 rounded-[1.75rem] shadow-sm border border-slate-200/80 dark:border-slate-700 overflow-hidden flex flex-col">
-                                <div class="px-6 py-5 border-b border-slate-100 dark:border-slate-700/70 flex items-center justify-between">
-                                    <div class="flex items-center gap-2.5">
-                                        <span class="w-8 h-8 rounded-xl bg-rose-50 dark:bg-rose-900/30 text-rose-500 flex items-center justify-center">
-                                            <i class="fa-solid fa-chart-pie text-xs"></i>
-                                        </span>
-                                        <div>
-                                            <h4 class="font-black text-slate-800 dark:text-white text-base">Distribusi Pengeluaran</h4>
-                                            <p class="text-[11px] text-slate-400">Proporsi belanja berdasarkan kategori</p>
-                                        </div>
-                                    </div>
-                                    <span id="expenseCatTotalBadge" class="text-xs font-black text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-900/20 px-3 py-1 rounded-full">Rp 0</span>
-                                </div>
-
-                                <div class="p-6 grid grid-cols-1 sm:grid-cols-12 gap-6 items-center flex-1">
-                                    <div class="sm:col-span-5 relative h-48 flex items-center justify-center">
-                                        <canvas id="expenseDonutChart"></canvas>
-                                    </div>
-                                    <div id="expenseCategoryList" class="sm:col-span-7 space-y-4 max-h-56 overflow-y-auto pr-1 custom-scrollbar"></div>
-                                </div>
-                            </div>
-
-                            <!-- Kartu Sumber Pemasukan -->
-                            <div class="bg-white dark:bg-slate-800 rounded-[1.75rem] shadow-sm border border-slate-200/80 dark:border-slate-700 overflow-hidden flex flex-col">
-                                <div class="px-6 py-5 border-b border-slate-100 dark:border-slate-700/70 flex items-center justify-between">
-                                    <div class="flex items-center gap-2.5">
-                                        <span class="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-500 flex items-center justify-center">
-                                            <i class="fa-solid fa-coins text-xs"></i>
-                                        </span>
-                                        <div>
-                                            <h4 class="font-black text-slate-800 dark:text-white text-base">Sumber Pemasukan</h4>
-                                            <p class="text-[11px] text-slate-400">Komposisi pendapatan berdasarkan kategori</p>
-                                        </div>
-                                    </div>
-                                    <span id="incomeCatTotalBadge" class="text-xs font-black text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/20 px-3 py-1 rounded-full">Rp 0</span>
-                                </div>
-
-                                <div class="p-6 grid grid-cols-1 sm:grid-cols-12 gap-6 items-center flex-1">
-                                    <div class="sm:col-span-5 relative h-48 flex items-center justify-center">
-                                        <canvas id="incomeDonutChart"></canvas>
-                                    </div>
-                                    <div id="incomeCategoryList" class="sm:col-span-7 space-y-4 max-h-56 overflow-y-auto pr-1 custom-scrollbar"></div>
-                                </div>
-                            </div>
-
                         </div>
                     </div>
+
+                    <!-- 4 Kartu KPI Summary -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="vvip-hover-card bg-white dark:bg-slate-800 rounded-[1.5rem] p-5 border border-slate-200/80 dark:border-slate-700 shadow-sm flex flex-col justify-between relative overflow-hidden">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Total Pemasukan</span>
+                                <div class="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                                    <i class="fa-solid fa-arrow-trend-up text-sm"></i>
+                                </div>
+                            </div>
+                            <h4 id="statTotalIncome" class="text-xl sm:text-2xl font-black text-emerald-600 dark:text-emerald-400 tracking-tight">Rp 0</h4>
+                            <p id="statIncomeCount" class="text-[11px] font-semibold text-slate-400 mt-2">0 transaksi masuk</p>
+                        </div>
+
+                        <div class="vvip-hover-card bg-white dark:bg-slate-800 rounded-[1.5rem] p-5 border border-slate-200/80 dark:border-slate-700 shadow-sm flex flex-col justify-between relative overflow-hidden">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Total Pengeluaran</span>
+                                <div class="w-9 h-9 rounded-xl bg-rose-50 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+                                    <i class="fa-solid fa-arrow-trend-down text-sm"></i>
+                                </div>
+                            </div>
+                            <h4 id="statTotalExpense" class="text-xl sm:text-2xl font-black text-rose-600 dark:text-rose-400 tracking-tight">Rp 0</h4>
+                            <p id="statExpenseCount" class="text-[11px] font-semibold text-slate-400 mt-2">0 transaksi keluar</p>
+                        </div>
+
+                        <div class="vvip-hover-card bg-white dark:bg-slate-800 rounded-[1.5rem] p-5 border border-slate-200/80 dark:border-slate-700 shadow-sm flex flex-col justify-between relative overflow-hidden">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Arus Kas Bersih</span>
+                                <div class="w-9 h-9 rounded-xl bg-theme-50 dark:bg-theme-900/30 text-theme-600 dark:text-theme-400 flex items-center justify-center">
+                                    <i class="fa-solid fa-scale-balanced text-sm"></i>
+                                </div>
+                            </div>
+                            <h4 id="statNetCashflow" class="text-xl sm:text-2xl font-black text-slate-800 dark:text-white tracking-tight">Rp 0</h4>
+                            <div class="mt-2">
+                                <span id="statNetBadge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 dark:bg-slate-700 text-slate-500">Seimbang</span>
+                            </div>
+                        </div>
+
+                        <div class="vvip-hover-card bg-white dark:bg-slate-800 rounded-[1.5rem] p-5 border border-slate-200/80 dark:border-slate-700 shadow-sm flex flex-col justify-between relative overflow-hidden">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Rasio Tabungan</span>
+                                <div class="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                                    <i class="fa-solid fa-piggy-bank text-sm"></i>
+                                </div>
+                            </div>
+                            <div class="flex items-baseline gap-2">
+                                <h4 id="statSavingsRate" class="text-xl sm:text-2xl font-black text-theme-600 dark:text-theme-400 tracking-tight">0%</h4>
+                                <span class="text-[10px] font-bold text-slate-400">dari pemasukan</span>
+                            </div>
+                            <div class="mt-2">
+                                <span id="statHealthBadge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 dark:bg-slate-700 text-slate-500">Belum ada data</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Grafik Arus Kas & Rekapitulasi Keuangan -->
+                    <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+                        <div class="xl:col-span-7 bg-white dark:bg-slate-800 rounded-[1.75rem] shadow-sm border border-slate-200/80 dark:border-slate-700 p-6 flex flex-col justify-between">
+                            <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-100 dark:border-slate-700/70">
+                                <div>
+                                    <h3 id="chartTitleLabel" class="font-black text-slate-800 dark:text-white text-base sm:text-lg">Grafik Arus Kas Harian</h3>
+                                    <p class="text-xs text-slate-400">Perbandingan visual pemasukan & pengeluaran</p>
+                                </div>
+
+                                <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-900 p-1 rounded-xl border border-slate-200/80 dark:border-slate-700">
+                                    <button type="button" onclick="switchChartType('bar')" id="chartTypeBtn-bar" class="px-3 py-1.5 text-xs font-extrabold rounded-lg bg-white dark:bg-slate-700 text-theme-600 dark:text-theme-300 shadow-sm flex items-center gap-1.5 transition-all">
+                                        <i class="fa-solid fa-chart-column text-[11px]"></i> Batang
+                                    </button>
+                                    <button type="button" onclick="switchChartType('line')" id="chartTypeBtn-line" class="px-3 py-1.5 text-xs font-bold rounded-lg text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 flex items-center gap-1.5 transition-all">
+                                        <i class="fa-solid fa-chart-area text-[11px]"></i> Tren Garis
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="relative h-80 w-full">
+                                <canvas id="dashboardChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="xl:col-span-5 bg-white dark:bg-slate-800 rounded-[1.75rem] shadow-sm border border-slate-200/80 dark:border-slate-700 p-6 flex flex-col">
+                            <div class="flex flex-wrap justify-between items-center gap-3 mb-5 pb-4 border-b border-slate-100 dark:border-slate-700/70">
+                                <div>
+                                    <h3 class="font-black text-slate-800 dark:text-white text-base sm:text-lg">Rekapitulasi Keuangan</h3>
+                                    <p class="text-xs text-slate-400">Ringkasan mutasi per rentang waktu</p>
+                                </div>
+                                <div class="flex bg-slate-100 dark:bg-slate-900 p-1 rounded-xl border border-slate-200/80 dark:border-slate-700">
+                                    <button type="button" onclick="switchRekapTab('daily')" id="rekapBtn-daily" class="px-3 py-1.5 text-xs font-extrabold rounded-lg bg-white dark:bg-slate-700 shadow-sm text-theme-600 dark:text-theme-300 transition-all">Harian</button>
+                                    <button type="button" onclick="switchRekapTab('monthly')" id="rekapBtn-monthly" class="px-3 py-1.5 text-xs font-bold rounded-lg text-slate-500 transition-all">Bulanan</button>
+                                    <button type="button" onclick="switchRekapTab('yearly')" id="rekapBtn-yearly" class="px-3 py-1.5 text-xs font-bold rounded-lg text-slate-500 transition-all">Tahunan</button>
+                                </div>
+                            </div>
+
+                            <div class="overflow-x-auto overflow-y-auto max-h-80 custom-scrollbar rounded-xl border border-slate-100 dark:border-slate-700/70 flex-1">
+                                <table class="w-full text-left border-collapse">
+                                    <thead class="sticky top-0 z-10">
+                                        <tr class="bg-slate-50 dark:bg-slate-900 border-b border-slate-100 dark:border-slate-700 text-[10px] uppercase tracking-wider text-slate-400 font-extrabold">
+                                            <th class="px-4 py-3" id="rekapHeaderPeriode">Tanggal</th>
+                                            <th class="px-4 py-3 text-right">Masuk / Keluar</th>
+                                            <th class="px-4 py-3 text-right">Selisih (Net)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="rekapTableBody" class="divide-y divide-slate-100 dark:divide-slate-700/60 text-xs font-semibold"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Distribusi Pengeluaran & Sumber Pemasukan -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="bg-white dark:bg-slate-800 rounded-[1.75rem] shadow-sm border border-slate-200/80 dark:border-slate-700 overflow-hidden flex flex-col">
+                            <div class="px-6 py-5 border-b border-slate-100 dark:border-slate-700/70 flex items-center justify-between">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="w-8 h-8 rounded-xl bg-rose-50 dark:bg-rose-900/30 text-rose-500 flex items-center justify-center">
+                                        <i class="fa-solid fa-chart-pie text-xs"></i>
+                                    </span>
+                                    <div>
+                                        <h4 class="font-black text-slate-800 dark:text-white text-base">Distribusi Pengeluaran</h4>
+                                        <p class="text-[11px] text-slate-400">Proporsi belanja berdasarkan kategori</p>
+                                    </div>
+                                </div>
+                                <span id="expenseCatTotalBadge" class="text-xs font-black text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-900/20 px-3 py-1 rounded-full">Rp 0</span>
+                            </div>
+
+                            <div class="p-6 grid grid-cols-1 sm:grid-cols-12 gap-6 items-center flex-1">
+                                <div class="sm:col-span-5 relative h-48 flex items-center justify-center">
+                                    <canvas id="expenseDonutChart"></canvas>
+                                </div>
+                                <div id="expenseCategoryList" class="sm:col-span-7 space-y-4 max-h-56 overflow-y-auto pr-1 custom-scrollbar"></div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white dark:bg-slate-800 rounded-[1.75rem] shadow-sm border border-slate-200/80 dark:border-slate-700 overflow-hidden flex flex-col">
+                            <div class="px-6 py-5 border-b border-slate-100 dark:border-slate-700/70 flex items-center justify-between">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-500 flex items-center justify-center">
+                                        <i class="fa-solid fa-coins text-xs"></i>
+                                    </span>
+                                    <div>
+                                        <h4 class="font-black text-slate-800 dark:text-white text-base">Sumber Pemasukan</h4>
+                                        <p class="text-[11px] text-slate-400">Komposisi pendapatan berdasarkan kategori</p>
+                                    </div>
+                                </div>
+                                <span id="incomeCatTotalBadge" class="text-xs font-black text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/20 px-3 py-1 rounded-full">Rp 0</span>
+                            </div>
+
+                            <div class="p-6 grid grid-cols-1 sm:grid-cols-12 gap-6 items-center flex-1">
+                                <div class="sm:col-span-5 relative h-48 flex items-center justify-center">
+                                    <canvas id="incomeDonutChart"></canvas>
+                                </div>
+                                <div id="incomeCategoryList" class="sm:col-span-7 space-y-4 max-h-56 overflow-y-auto pr-1 custom-scrollbar"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
                 <!-- ===========================================================
                      HALAMAN 3: MASTER KATEGORI

@@ -1770,3 +1770,66 @@ body.is-vvip .modern-toast.is-info .modern-toast-progress { background: linear-g
 .grid > div {
     min-width: 0;
 }
+/* ==========================================================================
+   13. RESPONSIVE ADAPTATION (LAPTOP & HP)
+   ========================================================================== */
+@media (min-width: 1024px) {
+    /* Memastikan sidebar kembali ke lebar normal saat layar diperbesar dari HP ke laptop */
+    #sidebar:not(.lg\:-translate-x-full) {
+        width: 260px !important;
+        transform: translateX(0) !important;
+    }
+}
+
+@media (max-width: 640px) {
+    html, body {
+        max-width: 100vw;
+        overflow-x: hidden;
+    }
+
+    /* Ukuran saldo utama agar tidak meluber di layar HP kecil (320px-375px) */
+    #dashTotalBalance {
+        font-size: 1.75rem !important;
+        line-height: 1.2;
+    }
+
+    /* Tabel lebih nyaman di-scroll ke samping tanpa teks bertumpuk */
+    main table th,
+    main table td {
+        padding-left: 0.75rem !important;
+        padding-right: 0.75rem !important;
+        white-space: nowrap;
+    }
+
+    /* Popup Kalender menyesuaikan lebar layar HP */
+    .modern-date-menu {
+        width: calc(100vw - 24px) !important;
+        max-width: 320px !important;
+        left: 12px !important;
+        right: 12px !important;
+        margin: 0 auto;
+    }
+
+    /* Popup Dropdown menyesuaikan lebar layar HP */
+    .modern-select-menu {
+        max-width: calc(100vw - 24px) !important;
+    }
+
+    /* Modal Form Transaksi tampil penuh dari bawah (Bottom Sheet) di HP */
+    #transactionModal {
+        padding: 0 !important;
+    }
+
+    #transactionModal #modalContent {
+        border-bottom-left-radius: 0 !important;
+        border-bottom-right-radius: 0 !important;
+        max-height: 92dvh;
+        overflow-y: auto;
+    }
+
+    /* Tombol Edit & Hapus langsung terlihat di layar sentuh HP (tanpa perlu hover) */
+    #listPemasukanDashboard .group-hover\:opacity-100,
+    #listPengeluaranDashboard .group-hover\:opacity-100 {
+        opacity: 1 !important;
+    }
+}
