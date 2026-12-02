@@ -1854,7 +1854,7 @@ body.vvip-mode #mobileBottomNav .vvip-fab {
         display: flex !important;
         align-items: center !important;
         justify-content: space-between !important;
-        gap: 0.5rem !important;
+        gap: 0.65rem !important;
         margin-bottom: 0.85rem !important;
     }
 
@@ -1869,8 +1869,8 @@ body.vvip-mode #mobileBottomNav .vvip-fab {
     /* Ikon dompet kiri */
     #mainBalanceCard .vvip-feature-flex.w-11.h-11,
     #mainBalanceCard .non-vvip-feature-flex.w-9.h-9 {
-        width: 2.1rem !important;
-        height: 2.1rem !important;
+        width: 2.05rem !important;
+        height: 2.05rem !important;
         border-radius: 0.7rem !important;
         flex-shrink: 0 !important;
     }
@@ -1884,7 +1884,7 @@ body.vvip-mode #mobileBottomNav .vvip-fab {
         margin-bottom: 0.25rem !important;
     }
 
-    /* Baris "TOTAL SALDO AKTIF" sejajar rapat & rapi dengan ikon mata */
+    /* Baris "TOTAL SALDO AKTIF" & tombol mata */
     #dashTotalTitle {
         font-size: 9px !important;
         letter-spacing: 0.03em !important;
@@ -1892,22 +1892,21 @@ body.vvip-mode #mobileBottomNav .vvip-fab {
         display: inline-flex !important;
         align-items: center !important;
         justify-content: flex-start !important;
-        gap: 0.35rem !important;
         width: auto !important;
         line-height: 1 !important;
     }
 
-    /* Tombol lingkaran ikon mata proporsional tepat di samping judul */
+    /* Tombol mata diberi jarak seimbang dari teks maupun kotak kanan */
     #mainBalanceCard button:has(#toggleEyeIcon),
     #mainBalanceCard span:has(#toggleEyeIcon),
     #dashTotalTitle > #toggleEyeIcon {
         display: inline-flex !important;
         align-items: center !important;
         justify-content: center !important;
-        width: 1.35rem !important;
-        height: 1.35rem !important;
-        margin-left: 0.15rem !important;
-        margin-right: 0 !important;
+        width: 1.4rem !important;
+        height: 1.4rem !important;
+        margin-left: 0.4rem !important;
+        margin-right: 0.6rem !important;
         padding: 0 !important;
         border-radius: 9999px !important;
         background: rgba(100, 116, 139, 0.14) !important;
@@ -1938,29 +1937,34 @@ body.vvip-mode #mobileBottomNav .vvip-fab {
         font-size: 9.5px !important;
     }
 
-    /* Badge "VVIP ACCOUNT" 1 baris & rata tengah presisi */
-    #mainBalanceCard > div:not(.absolute):first-of-type > .vvip-feature:last-child,
-    #mainBalanceCard > div:not(.absolute):first-of-type > *:last-child:not(:first-child) {
+    /* Kotak "VVIP ACCOUNT" ramping, 1 baris, dan presisi rata tengah */
+    body.vvip-mode #mainBalanceCard > div:not(.absolute):first-of-type > .vvip-feature,
+    body:not(.vvip-mode) #mainBalanceCard > div:not(.absolute):first-of-type > .non-vvip-feature {
         display: inline-flex !important;
         align-items: center !important;
         justify-content: center !important;
         text-align: center !important;
         width: auto !important;
-        max-width: none !important;
-        padding: 0.35rem 0.55rem !important;
+        height: auto !important;
+        padding: 0.38rem 0.6rem !important;
         font-size: 7.5px !important;
+        line-height: 1.2 !important;
         letter-spacing: 0.05em !important;
-        gap: 0.25rem !important;
+        gap: 0.28rem !important;
         white-space: nowrap !important;
         border-radius: 0.6rem !important;
         flex-shrink: 0 !important;
     }
 
-    /* Jarak antar kartu Piutang & Utang di Dashboard agar tidak terlalu rapat */
-    #page-home div:has(> div:first-child #dashTotalPiutang):has(> div:last-child #dashTotalUtang) {
-        display: grid !important;
-        grid-template-columns: 1fr !important;
-        gap: 1.05rem !important;
+    #mainBalanceCard > div:not(.absolute):first-of-type > .vvip-feature br,
+    #mainBalanceCard > div:not(.absolute):first-of-type > .non-vvip-feature br {
+        display: none !important;
+    }
+
+    #mainBalanceCard > div:not(.absolute):first-of-type > .vvip-feature *,
+    #mainBalanceCard > div:not(.absolute):first-of-type > .non-vvip-feature * {
+        text-align: center !important;
+        white-space: nowrap !important;
     }
 
     /* ======================================================================
