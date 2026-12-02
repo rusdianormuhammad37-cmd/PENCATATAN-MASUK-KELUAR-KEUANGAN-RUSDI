@@ -1796,10 +1796,27 @@ body.vvip-mode #mobileBottomNav .vvip-fab {
     height: 3.25rem;
 }
 
+/* Angkat tombol melayang (sinkronisasi) di atas navigasi bawah pada HP/Tablet */
+@media (max-width: 1023px) {
+    #mainApp > button.fixed,
+    body > button.fixed,
+    button.fixed[class*="bottom-4"],
+    button.fixed[class*="bottom-5"],
+    button.fixed[class*="bottom-6"] {
+        bottom: 5.5rem !important;
+        z-index: 35 !important;
+    }
+}
+
 @media (max-width: 640px) {
     html, body {
         max-width: 100vw;
         overflow-x: hidden;
+    }
+
+    /* Pastikan elemen bertanda .hidden tidak pernah dipaksa muncul */
+    .hidden {
+        display: none !important;
     }
 
     /* Ruang layar lebih lega di HP */
@@ -1825,31 +1842,31 @@ body.vvip-mode #mobileBottomNav .vvip-fab {
     }
 
     /* ======================================================================
-       1. PERBAIKAN PRESISI HEADER SALDO UTAMA & IKON MATA
+       1. PERBAIKAN PRESISI HEADER SALDO UTAMA & IKON MATA (JARAK LEGA)
        ====================================================================== */
     #mainBalanceCard {
         padding: 1.1rem !important;
         border-radius: 1.4rem !important;
     }
 
-    /* Kontainer baris atas kartu saldo (tidak menyentuh elemen dekorasi .absolute) */
+    /* Baris header kartu saldo: beri jarak lega antara kiri & badge kanan */
     #mainBalanceCard > div:not(.absolute):first-of-type {
         display: flex !important;
         align-items: center !important;
         justify-content: space-between !important;
-        gap: 0.45rem !important;
-        margin-bottom: 0.8rem !important;
+        gap: 0.75rem !important;
+        margin-bottom: 0.85rem !important;
     }
 
     #mainBalanceCard > div:not(.absolute):first-of-type > div:first-child {
         display: flex !important;
         align-items: center !important;
-        gap: 0.5rem !important;
-        flex: 1 1 0% !important;
+        gap: 0.55rem !important;
+        flex: 1 1 auto !important;
         min-width: 0 !important;
     }
 
-    /* Ikon dompet kiri dibuat proporsional */
+    /* Ikon dompet kiri */
     #mainBalanceCard .vvip-feature-flex.w-11.h-11,
     #mainBalanceCard .non-vvip-feature-flex.w-9.h-9 {
         width: 2.15rem !important;
@@ -1858,113 +1875,85 @@ body.vvip-mode #mobileBottomNav .vvip-fab {
         flex-shrink: 0 !important;
     }
 
-    /* "VVIP SOVEREIGN CARD" tampil 1 baris rapi */
+    /* Label atas "VVIP SOVEREIGN CARD" */
     #mainBalanceCard p.vvip-feature {
         font-size: 8px !important;
         letter-spacing: 0.06em !important;
         white-space: nowrap !important;
         gap: 0.25rem !important;
-        margin-bottom: 0.2rem !important;
+        margin-bottom: 0.25rem !important;
     }
 
-    /* Baris "TOTAL SALDO AKTIF" & Ikon Mata sejajar 1 baris tanpa patah */
+    /* Baris "TOTAL SALDO AKTIF" */
     #dashTotalTitle {
         font-size: 9px !important;
         letter-spacing: 0.03em !important;
         white-space: nowrap !important;
         display: inline-flex !important;
         align-items: center !important;
-        gap: 0.4rem !important;
         line-height: 1 !important;
     }
 
-    /* Tombol & Ikon Mata berbentuk lingkaran rapi di samping judul */
+    /* Tombol lingkaran ikon mata: beri jarak kiri & kanan agar tidak menempel */
     #mainBalanceCard button:has(#toggleEyeIcon),
-    #toggleEyeIcon {
+    #mainBalanceCard span:has(#toggleEyeIcon),
+    #dashTotalTitle > #toggleEyeIcon {
         display: inline-flex !important;
         align-items: center !important;
         justify-content: center !important;
-        vertical-align: middle !important;
-        line-height: 1 !important;
-        flex-shrink: 0 !important;
-    }
-
-    #mainBalanceCard button:has(#toggleEyeIcon) {
-        width: 1.45rem !important;
-        height: 1.45rem !important;
+        width: 1.65rem !important;
+        height: 1.65rem !important;
+        margin-left: 0.55rem !important;
+        margin-right: 0.25rem !important;
         padding: 0 !important;
         border-radius: 9999px !important;
         background: rgba(100, 116, 139, 0.14) !important;
         border: 1px solid rgba(100, 116, 139, 0.28) !important;
+        flex-shrink: 0 !important;
+        line-height: 1 !important;
     }
 
-    body.vvip-mode #mainBalanceCard button:has(#toggleEyeIcon) {
+    body.vvip-mode #mainBalanceCard button:has(#toggleEyeIcon),
+    body.vvip-mode #mainBalanceCard span:has(#toggleEyeIcon),
+    body.vvip-mode #dashTotalTitle > #toggleEyeIcon {
         background: rgba(251, 191, 36, 0.16) !important;
-        border: 1px solid rgba(251, 191, 36, 0.38) !important;
+        border: 1px solid rgba(251, 191, 36, 0.4) !important;
         color: #fbbf24 !important;
     }
 
-    #toggleEyeIcon {
-        font-size: 10px !important;
+    /* Reset gaya ikon di dalam tombol pembungkus agar tidak dobel bingkai */
+    #mainBalanceCard button:has(#toggleEyeIcon) #toggleEyeIcon,
+    #mainBalanceCard span:has(#toggleEyeIcon) #toggleEyeIcon {
+        width: auto !important;
+        height: auto !important;
+        margin: 0 !important;
+        border: none !important;
+        background: transparent !important;
+        font-size: 10.5px !important;
     }
 
-    /* Badge "VVIP ACCOUNT" ramping 1 baris agar tidak mendesak judul & mata */
-    #mainBalanceCard > div:not(.absolute):first-of-type > span.vvip-feature {
-        padding: 0.28rem 0.5rem !important;
+    #toggleEyeIcon {
+        font-size: 10.5px !important;
+    }
+
+    /* Badge "VVIP ACCOUNT" di kanan dibuat ramping agar memberi ruang lega */
+    #mainBalanceCard > div:not(.absolute):first-of-type > .vvip-feature:last-child,
+    #mainBalanceCard > div:not(.absolute):first-of-type > *:last-child:not(:first-child) {
+        padding: 0.28rem 0.55rem !important;
         font-size: 7.5px !important;
         letter-spacing: 0.04em !important;
-        gap: 0.22rem !important;
+        gap: 0.25rem !important;
         white-space: nowrap !important;
         border-radius: 0.55rem !important;
         flex-shrink: 0 !important;
     }
-
-    /* Nominal Saldo Utama & Pemasukan/Pengeluaran */
-    #mainBalanceCard > div:not(.absolute):nth-of-type(2) > span {
-        font-size: 9px !important;
-        letter-spacing: 0.1em !important;
-    }
-
-    #dashTotalBalance {
-        font-size: 1.65rem !important;
-        line-height: 1.15 !important;
-        font-variant-numeric: tabular-nums;
-    }
-
-    #boxInc,
-    #boxExp {
-        padding: 0.75rem 0.875rem !important;
-    }
-
-    #boxInc p:first-child,
-    #boxExp p:first-child {
-        font-size: 9.5px !important;
-    }
-
-    #dashTotalIncome,
-    #dashTotalExpense {
-        font-size: 0.95rem !important;
-        font-variant-numeric: tabular-nums;
-    }
-
-    #dashInfoText {
-        font-size: 10.5px !important;
-    }
-
-    #dashFooter button {
-        padding-top: 0.65rem !important;
-        padding-bottom: 0.65rem !important;
-        font-size: 12px !important;
-    }
-
+    
     /* ======================================================================
-       2. PERBAIKAN POSISI FITUR BULANAN & KALENDER (LAPORAN, STATISTIK, HOME)
+       2. PERBAIKAN PRESISI KOTAK FILTER BULANAN & KALENDER (LAPORAN/STATISTIK/HOME)
        ====================================================================== */
     #dashboardFilterDock,
-    #page-category div:has(> select),
-    #page-category div:has(> .modern-select-wrapper),
-    #page-report div:has(> select),
-    #page-report div:has(> .modern-select-wrapper) {
+    #page-category .rounded-full:has(select),
+    #page-report .rounded-full:has(select) {
         width: 100% !important;
         max-width: 100% !important;
         border-radius: 1rem !important;
@@ -1975,54 +1964,69 @@ body.vvip-mode #mobileBottomNav .vvip-fab {
         gap: 0.45rem !important;
     }
 
-    /* Tombol "Bulanan" (42% lebar) sejajar 1 baris dengan "Desember 2026" (58% lebar) */
+    /* Kolom 1: Tombol "Bulanan" / "Tahunan" (40% lebar) */
     #dashboardFilterDock > *:first-child,
-    #page-category div:has(> select) > *:first-child,
-    #page-category div:has(> .modern-select-wrapper) > *:first-child,
-    #page-report div:has(> select) > *:first-child,
-    #page-report div:has(> .modern-select-wrapper) > *:first-child {
-        flex: 0 0 calc(42% - 0.225rem) !important;
-        width: calc(42% - 0.225rem) !important;
+    #page-category .rounded-full:has(select) > *:first-child,
+    #page-report .rounded-full:has(select) > *:first-child {
+        flex: 0 0 calc(40% - 0.225rem) !important;
+        width: calc(40% - 0.225rem) !important;
         min-width: 0 !important;
     }
 
+    /* Kolom 2: Tombol "Desember 2026" atau "Tahun 2026" yang aktif (60% lebar) */
     #dashboardFilterDock > *:not(:first-child):not(#dashboardSearchBox):not(.hidden),
-    #page-category div:has(> select) > *:not(:first-child):not(.hidden),
-    #page-category div:has(> .modern-select-wrapper) > *:not(:first-child):not(.hidden),
-    #page-report div:has(> select) > *:not(:first-child):not(.hidden),
-    #page-report div:has(> .modern-select-wrapper) > *:not(:first-child):not(.hidden) {
-        flex: 1 1 calc(58% - 0.225rem) !important;
-        width: calc(58% - 0.225rem) !important;
+    #page-category .rounded-full:has(select) > *:not(:first-child):not(.hidden),
+    #page-report .rounded-full:has(select) > *:not(:first-child):not(.hidden) {
+        flex: 1 1 calc(60% - 0.225rem) !important;
+        width: calc(60% - 0.225rem) !important;
         min-width: 0 !important;
     }
 
-    /* Pastikan tombol kustom & select/input di dalamnya penuh mengikuti kotak */
-    #dashboardFilterDock .modern-select-wrapper,
-    #dashboardFilterDock .modern-date-wrapper,
-    #dashboardFilterDock button,
-    #dashboardFilterDock select,
-    #dashboardFilterDock input[type="month"],
-    #page-category div:has(> select) button,
-    #page-category div:has(> select) select,
-    #page-category div:has(> select) input[type="month"],
-    #page-category div:has(> .modern-select-wrapper) button,
-    #page-category div:has(> .modern-select-wrapper) select,
-    #page-category div:has(> .modern-select-wrapper) input[type="month"],
-    #page-report div:has(> select) button,
-    #page-report div:has(> select) select,
-    #page-report div:has(> select) input[type="month"],
-    #page-report div:has(> .modern-select-wrapper) button,
-    #page-report div:has(> .modern-select-wrapper) select,
-    #page-report div:has(> .modern-select-wrapper) input[type="month"] {
+    /* Tombol "Bulanan" (tanpa ikon kalender kiri) */
+    #dashboardFilterDock > *:first-child button,
+    #dashboardFilterDock > *:first-child select,
+    #page-category .rounded-full:has(select) > *:first-child button,
+    #page-category .rounded-full:has(select) > *:first-child select,
+    #page-report .rounded-full:has(select) > *:first-child button,
+    #page-report .rounded-full:has(select) > *:first-child select {
         width: 100% !important;
         min-width: 0 !important;
         border-radius: 0.75rem !important;
         font-size: 12px !important;
-        padding: 0.5rem 1.55rem 0.5rem 0.65rem !important;
+        padding: 0.5rem 1.5rem 0.5rem 0.75rem !important;
         white-space: nowrap !important;
         overflow: hidden !important;
         text-overflow: ellipsis !important;
-        justify-content: space-between !important;
+    }
+
+    /* Tombol Bulan/Tahun (punya ikon kalender di kiri -> padding-left 2.1rem agar tidak menimpa teks) */
+    #dashboardFilterDock > *:not(:first-child):not(#dashboardSearchBox) button,
+    #dashboardFilterDock > *:not(:first-child):not(#dashboardSearchBox) select,
+    #dashboardFilterDock > *:not(:first-child):not(#dashboardSearchBox) input[type="month"],
+    #page-category .rounded-full:has(select) > *:not(:first-child) button,
+    #page-category .rounded-full:has(select) > *:not(:first-child) select,
+    #page-category .rounded-full:has(select) > *:not(:first-child) input[type="month"],
+    #page-report .rounded-full:has(select) > *:not(:first-child) button,
+    #page-report .rounded-full:has(select) > *:not(:first-child) select,
+    #page-report .rounded-full:has(select) > *:not(:first-child) input[type="month"] {
+        width: 100% !important;
+        min-width: 0 !important;
+        border-radius: 0.75rem !important;
+        font-size: 12px !important;
+        padding: 0.5rem 1.5rem 0.5rem 2.1rem !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+    }
+
+    #dashboardFilterDock .modern-select-wrapper,
+    #dashboardFilterDock .modern-date-wrapper,
+    #page-category .rounded-full:has(select) .modern-select-wrapper,
+    #page-category .rounded-full:has(select) .modern-date-wrapper,
+    #page-report .rounded-full:has(select) .modern-select-wrapper,
+    #page-report .rounded-full:has(select) .modern-date-wrapper {
+        width: 100% !important;
+        min-width: 0 !important;
     }
 
     #dashboardSearchBox {
