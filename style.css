@@ -1842,26 +1842,26 @@ body.vvip-mode #mobileBottomNav .vvip-fab {
     }
 
     /* ======================================================================
-       1. PERBAIKAN PRESISI HEADER SALDO UTAMA & IKON MATA (JARAK LEGA)
+       1. PERBAIKAN PRESISI HEADER SALDO UTAMA, IKON MATA & BADGE VVIP
        ====================================================================== */
     #mainBalanceCard {
         padding: 1.1rem !important;
         border-radius: 1.4rem !important;
     }
 
-    /* Baris header kartu saldo: beri jarak lega antara kiri & badge kanan */
+    /* Baris header kartu saldo */
     #mainBalanceCard > div:not(.absolute):first-of-type {
         display: flex !important;
         align-items: center !important;
         justify-content: space-between !important;
-        gap: 0.75rem !important;
+        gap: 0.5rem !important;
         margin-bottom: 0.85rem !important;
     }
 
     #mainBalanceCard > div:not(.absolute):first-of-type > div:first-child {
         display: flex !important;
         align-items: center !important;
-        gap: 0.55rem !important;
+        gap: 0.5rem !important;
         flex: 1 1 auto !important;
         min-width: 0 !important;
     }
@@ -1869,8 +1869,8 @@ body.vvip-mode #mobileBottomNav .vvip-fab {
     /* Ikon dompet kiri */
     #mainBalanceCard .vvip-feature-flex.w-11.h-11,
     #mainBalanceCard .non-vvip-feature-flex.w-9.h-9 {
-        width: 2.15rem !important;
-        height: 2.15rem !important;
+        width: 2.1rem !important;
+        height: 2.1rem !important;
         border-radius: 0.7rem !important;
         flex-shrink: 0 !important;
     }
@@ -1878,37 +1878,40 @@ body.vvip-mode #mobileBottomNav .vvip-fab {
     /* Label atas "VVIP SOVEREIGN CARD" */
     #mainBalanceCard p.vvip-feature {
         font-size: 8px !important;
-        letter-spacing: 0.06em !important;
+        letter-spacing: 0.05em !important;
         white-space: nowrap !important;
         gap: 0.25rem !important;
         margin-bottom: 0.25rem !important;
     }
 
-    /* Baris "TOTAL SALDO AKTIF" */
+    /* Baris "TOTAL SALDO AKTIF" sejajar rapat & rapi dengan ikon mata */
     #dashTotalTitle {
         font-size: 9px !important;
         letter-spacing: 0.03em !important;
         white-space: nowrap !important;
         display: inline-flex !important;
         align-items: center !important;
+        justify-content: flex-start !important;
+        gap: 0.35rem !important;
+        width: auto !important;
         line-height: 1 !important;
     }
 
-    /* Tombol lingkaran ikon mata: beri jarak kiri & kanan agar tidak menempel */
+    /* Tombol lingkaran ikon mata proporsional tepat di samping judul */
     #mainBalanceCard button:has(#toggleEyeIcon),
     #mainBalanceCard span:has(#toggleEyeIcon),
     #dashTotalTitle > #toggleEyeIcon {
         display: inline-flex !important;
         align-items: center !important;
         justify-content: center !important;
-        width: 1.65rem !important;
-        height: 1.65rem !important;
-        margin-left: 0.55rem !important;
-        margin-right: 0.25rem !important;
+        width: 1.35rem !important;
+        height: 1.35rem !important;
+        margin-left: 0.15rem !important;
+        margin-right: 0 !important;
         padding: 0 !important;
         border-radius: 9999px !important;
         background: rgba(100, 116, 139, 0.14) !important;
-        border: 1px solid rgba(100, 116, 139, 0.28) !important;
+        border: 1px solid rgba(100, 116, 139, 0.25) !important;
         flex-shrink: 0 !important;
         line-height: 1 !important;
     }
@@ -1917,11 +1920,10 @@ body.vvip-mode #mobileBottomNav .vvip-fab {
     body.vvip-mode #mainBalanceCard span:has(#toggleEyeIcon),
     body.vvip-mode #dashTotalTitle > #toggleEyeIcon {
         background: rgba(251, 191, 36, 0.16) !important;
-        border: 1px solid rgba(251, 191, 36, 0.4) !important;
+        border: 1px solid rgba(251, 191, 36, 0.38) !important;
         color: #fbbf24 !important;
     }
 
-    /* Reset gaya ikon di dalam tombol pembungkus agar tidak dobel bingkai */
     #mainBalanceCard button:has(#toggleEyeIcon) #toggleEyeIcon,
     #mainBalanceCard span:has(#toggleEyeIcon) #toggleEyeIcon {
         width: auto !important;
@@ -1929,25 +1931,38 @@ body.vvip-mode #mobileBottomNav .vvip-fab {
         margin: 0 !important;
         border: none !important;
         background: transparent !important;
-        font-size: 10.5px !important;
+        font-size: 9.5px !important;
     }
 
     #toggleEyeIcon {
-        font-size: 10.5px !important;
+        font-size: 9.5px !important;
     }
 
-    /* Badge "VVIP ACCOUNT" di kanan dibuat ramping agar memberi ruang lega */
+    /* Badge "VVIP ACCOUNT" 1 baris & rata tengah presisi */
     #mainBalanceCard > div:not(.absolute):first-of-type > .vvip-feature:last-child,
     #mainBalanceCard > div:not(.absolute):first-of-type > *:last-child:not(:first-child) {
-        padding: 0.28rem 0.55rem !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        text-align: center !important;
+        width: auto !important;
+        max-width: none !important;
+        padding: 0.35rem 0.55rem !important;
         font-size: 7.5px !important;
-        letter-spacing: 0.04em !important;
+        letter-spacing: 0.05em !important;
         gap: 0.25rem !important;
         white-space: nowrap !important;
-        border-radius: 0.55rem !important;
+        border-radius: 0.6rem !important;
         flex-shrink: 0 !important;
     }
-    
+
+    /* Jarak antar kartu Piutang & Utang di Dashboard agar tidak terlalu rapat */
+    #page-home div:has(> div:first-child #dashTotalPiutang):has(> div:last-child #dashTotalUtang) {
+        display: grid !important;
+        grid-template-columns: 1fr !important;
+        gap: 1.05rem !important;
+    }
+
     /* ======================================================================
        2. PERBAIKAN PRESISI KOTAK FILTER BULANAN & KALENDER (LAPORAN/STATISTIK/HOME)
        ====================================================================== */
