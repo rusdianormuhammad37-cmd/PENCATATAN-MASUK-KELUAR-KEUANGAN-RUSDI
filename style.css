@@ -1825,105 +1825,102 @@ body.vvip-mode #mobileBottomNav .vvip-fab {
     }
 
     /* ======================================================================
-       1. PENYESUAIAN UKURAN TULISAN & IKON MATA PADA KARTU UTAMA / VVIP
+       1. PERBAIKAN PRESISI HEADER SALDO UTAMA & IKON MATA
        ====================================================================== */
-    #page-home > div:first-child,
-    #page-home > div:nth-child(2) {
-        padding: 1rem 1.15rem !important;
-        border-radius: 1.25rem !important;
-    }
-
-    #page-home > div:first-child h2,
-    #page-home > div:nth-child(2) h2 {
-        font-size: 1.05rem !important;
-        line-height: 1.3 !important;
-    }
-
-    #page-home > div:first-child p,
-    #page-home > div:nth-child(2) p {
-        font-size: 11px !important;
-        line-height: 1.45 !important;
-    }
-
     #mainBalanceCard {
-        padding: 1.15rem !important;
+        padding: 1.1rem !important;
         border-radius: 1.4rem !important;
     }
 
-    /* Baris Header Kartu Saldo: Ikon Dompet + Judul + Ikon Mata + Badge VVIP */
-    #mainBalanceCard > div:first-of-type {
+    /* Kontainer baris atas kartu saldo (tidak menyentuh elemen dekorasi .absolute) */
+    #mainBalanceCard > div:not(.absolute):first-of-type {
+        display: flex !important;
         align-items: center !important;
         justify-content: space-between !important;
-        gap: 0.4rem !important;
-        margin-bottom: 0.75rem !important;
+        gap: 0.45rem !important;
+        margin-bottom: 0.8rem !important;
     }
 
-    #mainBalanceCard > div:first-of-type > div:first-child {
+    #mainBalanceCard > div:not(.absolute):first-of-type > div:first-child {
+        display: flex !important;
+        align-items: center !important;
         gap: 0.5rem !important;
+        flex: 1 1 0% !important;
         min-width: 0 !important;
-        flex: 1 1 auto !important;
     }
 
+    /* Ikon dompet kiri dibuat proporsional */
     #mainBalanceCard .vvip-feature-flex.w-11.h-11,
     #mainBalanceCard .non-vvip-feature-flex.w-9.h-9 {
-        width: 2.3rem !important;
-        height: 2.3rem !important;
-        border-radius: 0.75rem !important;
+        width: 2.15rem !important;
+        height: 2.15rem !important;
+        border-radius: 0.7rem !important;
         flex-shrink: 0 !important;
     }
 
-    /* Label "VVIP SOVEREIGN CARD" tetap 1 baris rapi */
+    /* "VVIP SOVEREIGN CARD" tampil 1 baris rapi */
     #mainBalanceCard p.vvip-feature {
-        font-size: 8.5px !important;
-        letter-spacing: 0.08em !important;
+        font-size: 8px !important;
+        letter-spacing: 0.06em !important;
         white-space: nowrap !important;
         gap: 0.25rem !important;
-        margin-bottom: 0.15rem !important;
+        margin-bottom: 0.2rem !important;
     }
 
-    /* Baris "TOTAL SALDO AKTIF" & Ikon Mata sejajar presisi */
+    /* Baris "TOTAL SALDO AKTIF" & Ikon Mata sejajar 1 baris tanpa patah */
     #dashTotalTitle {
-        font-size: 9.5px !important;
-        letter-spacing: 0.04em !important;
+        font-size: 9px !important;
+        letter-spacing: 0.03em !important;
         white-space: nowrap !important;
         display: inline-flex !important;
         align-items: center !important;
         gap: 0.4rem !important;
+        line-height: 1 !important;
     }
 
-    /* Tombol Ikon Mata dibuat rapi berbentuk lingkaran kecil */
+    /* Tombol & Ikon Mata berbentuk lingkaran rapi di samping judul */
+    #mainBalanceCard button:has(#toggleEyeIcon),
     #toggleEyeIcon {
         display: inline-flex !important;
         align-items: center !important;
         justify-content: center !important;
-        width: 1.5rem !important;
-        height: 1.5rem !important;
-        border-radius: 9999px !important;
-        font-size: 10.5px !important;
+        vertical-align: middle !important;
+        line-height: 1 !important;
         flex-shrink: 0 !important;
-        background: rgba(100, 116, 139, 0.12) !important;
-        border: 1px solid rgba(100, 116, 139, 0.25) !important;
     }
 
-    body.vvip-mode #toggleEyeIcon {
-        background: rgba(251, 191, 36, 0.15) !important;
-        border: 1px solid rgba(251, 191, 36, 0.35) !important;
+    #mainBalanceCard button:has(#toggleEyeIcon) {
+        width: 1.45rem !important;
+        height: 1.45rem !important;
+        padding: 0 !important;
+        border-radius: 9999px !important;
+        background: rgba(100, 116, 139, 0.14) !important;
+        border: 1px solid rgba(100, 116, 139, 0.28) !important;
+    }
+
+    body.vvip-mode #mainBalanceCard button:has(#toggleEyeIcon) {
+        background: rgba(251, 191, 36, 0.16) !important;
+        border: 1px solid rgba(251, 191, 36, 0.38) !important;
         color: #fbbf24 !important;
     }
 
-    /* Badge "VVIP ACCOUNT" ramping dalam 1 baris */
-    #mainBalanceCard > div:first-of-type > span.vvip-feature {
+    #toggleEyeIcon {
+        font-size: 10px !important;
+    }
+
+    /* Badge "VVIP ACCOUNT" ramping 1 baris agar tidak mendesak judul & mata */
+    #mainBalanceCard > div:not(.absolute):first-of-type > span.vvip-feature {
         padding: 0.28rem 0.5rem !important;
-        font-size: 8px !important;
-        letter-spacing: 0.05em !important;
-        gap: 0.25rem !important;
+        font-size: 7.5px !important;
+        letter-spacing: 0.04em !important;
+        gap: 0.22rem !important;
         white-space: nowrap !important;
         border-radius: 0.55rem !important;
         flex-shrink: 0 !important;
     }
 
     /* Nominal Saldo Utama & Pemasukan/Pengeluaran */
-    #mainBalanceCard > div:nth-of-type(2) > span {
+    #mainBalanceCard > div:not(.absolute):nth-of-type(2) > span {
         font-size: 9px !important;
         letter-spacing: 0.1em !important;
     }
@@ -1961,21 +1958,96 @@ body.vvip-mode #mobileBottomNav .vvip-fab {
     }
 
     /* ======================================================================
-       2. SKALA TULISAN KESELURUHAN FITUR DI LAYAR HP
+       2. PERBAIKAN POSISI FITUR BULANAN & KALENDER (LAPORAN, STATISTIK, HOME)
        ====================================================================== */
-    /* Kartu Piutang, Utang & Promo VVIP di Dashboard */
-    #dashTotalPiutang,
-    #dashTotalUtang {
-        font-size: 1.25rem !important;
-        font-variant-numeric: tabular-nums;
+    #dashboardFilterDock,
+    #page-category div:has(> select),
+    #page-category div:has(> .modern-select-wrapper),
+    #page-report div:has(> select),
+    #page-report div:has(> .modern-select-wrapper) {
+        width: 100% !important;
+        max-width: 100% !important;
+        border-radius: 1rem !important;
+        padding: 0.45rem !important;
+        display: flex !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+        gap: 0.45rem !important;
     }
 
-    #dashPiutangDetail,
-    #dashUtangDetail {
-        font-size: 11px !important;
+    /* Tombol "Bulanan" (42% lebar) sejajar 1 baris dengan "Desember 2026" (58% lebar) */
+    #dashboardFilterDock > *:first-child,
+    #page-category div:has(> select) > *:first-child,
+    #page-category div:has(> .modern-select-wrapper) > *:first-child,
+    #page-report div:has(> select) > *:first-child,
+    #page-report div:has(> .modern-select-wrapper) > *:first-child {
+        flex: 0 0 calc(42% - 0.225rem) !important;
+        width: calc(42% - 0.225rem) !important;
+        min-width: 0 !important;
     }
 
-    /* Judul & Subjudul Semua Halaman Fitur */
+    #dashboardFilterDock > *:not(:first-child):not(#dashboardSearchBox):not(.hidden),
+    #page-category div:has(> select) > *:not(:first-child):not(.hidden),
+    #page-category div:has(> .modern-select-wrapper) > *:not(:first-child):not(.hidden),
+    #page-report div:has(> select) > *:not(:first-child):not(.hidden),
+    #page-report div:has(> .modern-select-wrapper) > *:not(:first-child):not(.hidden) {
+        flex: 1 1 calc(58% - 0.225rem) !important;
+        width: calc(58% - 0.225rem) !important;
+        min-width: 0 !important;
+    }
+
+    /* Pastikan tombol kustom & select/input di dalamnya penuh mengikuti kotak */
+    #dashboardFilterDock .modern-select-wrapper,
+    #dashboardFilterDock .modern-date-wrapper,
+    #dashboardFilterDock button,
+    #dashboardFilterDock select,
+    #dashboardFilterDock input[type="month"],
+    #page-category div:has(> select) button,
+    #page-category div:has(> select) select,
+    #page-category div:has(> select) input[type="month"],
+    #page-category div:has(> .modern-select-wrapper) button,
+    #page-category div:has(> .modern-select-wrapper) select,
+    #page-category div:has(> .modern-select-wrapper) input[type="month"],
+    #page-report div:has(> select) button,
+    #page-report div:has(> select) select,
+    #page-report div:has(> select) input[type="month"],
+    #page-report div:has(> .modern-select-wrapper) button,
+    #page-report div:has(> .modern-select-wrapper) select,
+    #page-report div:has(> .modern-select-wrapper) input[type="month"] {
+        width: 100% !important;
+        min-width: 0 !important;
+        border-radius: 0.75rem !important;
+        font-size: 12px !important;
+        padding: 0.5rem 1.55rem 0.5rem 0.65rem !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        justify-content: space-between !important;
+    }
+
+    #dashboardSearchBox {
+        flex: 1 1 100% !important;
+        width: 100% !important;
+        border-radius: 0.75rem !important;
+        padding-top: 0.45rem !important;
+        padding-bottom: 0.45rem !important;
+    }
+
+    /* ======================================================================
+       3. SKALA TULISAN KESELURUHAN FITUR & TABEL DI LAYAR HP
+       ====================================================================== */
+    #page-home > div:first-child,
+    #page-home > div:nth-child(2) {
+        padding: 1rem 1.15rem !important;
+        border-radius: 1.25rem !important;
+    }
+
+    #page-home > div:first-child h2,
+    #page-home > div:nth-child(2) h2 {
+        font-size: 1.05rem !important;
+        line-height: 1.3 !important;
+    }
+
     #page-home h3,
     #page-category h3,
     #page-masterCategory h3,
@@ -1999,28 +2071,12 @@ body.vvip-mode #mobileBottomNav .vvip-fab {
         font-size: 11px !important;
     }
 
-    /* 4 Kartu Aksi Cepat Dashboard */
-    #page-home .grid-cols-2.md\:grid-cols-4 > div {
-        padding: 0.95rem !important;
+    #dashTotalPiutang,
+    #dashTotalUtang {
+        font-size: 1.25rem !important;
+        font-variant-numeric: tabular-nums;
     }
 
-    #page-home .grid-cols-2.md\:grid-cols-4 h4 {
-        font-size: 13px !important;
-    }
-
-    #page-home .grid-cols-2.md\:grid-cols-4 p {
-        font-size: 10.5px !important;
-        margin-bottom: 0.65rem !important;
-    }
-
-    /* Riwayat Transaksi Terakhir & Kartu Dompet */
-    #listPemasukanDashboard,
-    #listPengeluaranDashboard,
-    #walletCardList {
-        font-size: 12px !important;
-    }
-
-    /* Halaman Statistik: 4 Kartu KPI & Distribusi Kategori */
     #statTotalIncome,
     #statTotalExpense,
     #statNetCashflow,
@@ -2029,24 +2085,14 @@ body.vvip-mode #mobileBottomNav .vvip-fab {
         font-variant-numeric: tabular-nums;
     }
 
-    #page-category .px-6.py-5.border-b {
-        padding: 0.95rem 1.1rem !important;
-        flex-wrap: wrap !important;
-        gap: 0.5rem !important;
-    }
-
-    #page-category .px-6.py-5.border-b h4 {
-        font-size: 13.5px !important;
-    }
-
-    #expenseCategoryList > div,
-    #incomeCategoryList > div {
-        font-size: 11.5px !important;
-    }
-
-    /* Halaman Laporan Laba Rugi */
-    #page-report h4 {
-        font-size: 11px !important;
+    #page-debt > div,
+    #page-savings > div,
+    #page-charity > div,
+    #page-masterCategory > div,
+    #page-report > div,
+    #page-profile > div {
+        padding: 1.1rem !important;
+        border-radius: 1.3rem !important;
     }
 
     #reportIncomeRows,
@@ -2074,129 +2120,11 @@ body.vvip-mode #mobileBottomNav .vvip-fab {
         font-size: 12.5px !important;
     }
 
-    #page-report .bg-slate-900.text-white {
-        padding: 1rem !important;
-        border-radius: 1.15rem !important;
-    }
-
-    #page-report .bg-slate-900.text-white .text-lg {
-        font-size: 13.5px !important;
-    }
-
     #reportNetProfit {
         font-size: 1.15rem !important;
     }
 
-    /* Halaman Profil */
-    #profileHeaderName {
-        font-size: 1.15rem !important;
-    }
-
-    #profileEmailSubtitle {
-        font-size: 11.5px !important;
-    }
-
-    /* Label & Input Form di Semua Fitur (16px agar Android tidak auto-zoom) */
-    main label,
-    #transactionModal label,
-    #walletModal label {
-        font-size: 10px !important;
-    }
-
-    main input,
-    main select,
-    main textarea,
-    #transactionModal input,
-    #transactionModal select,
-    #walletModal input,
-    #customConfirmModal input,
-    #authContainer input {
-        font-size: 16px !important;
-    }
-
-    /* ======================================================================
-       3. PENATAAN RAPI FILTER BULAN, TOMBOL EKSPOR, TABEL & POPUP
-       ====================================================================== */
-    #dashboardFilterDock,
-    #page-category > div:first-child > div:last-child,
-    #page-report > div:first-child > div:nth-child(2) > div:last-child {
-        width: 100% !important;
-        border-radius: 1rem !important;
-        padding: 0.5rem !important;
-        display: flex !important;
-        flex-wrap: wrap !important;
-        align-items: stretch !important;
-        gap: 0.5rem !important;
-    }
-
-    #dashboardFilterDock > *:not(#dashboardSearchBox):not(.hidden),
-    #page-category > div:first-child > div:last-child > *:not(.hidden),
-    #page-report > div:first-child > div:nth-child(2) > div:last-child > *:not(.hidden) {
-        flex: 1 1 calc(50% - 0.25rem) !important;
-        min-width: 0 !important;
-        width: auto !important;
-    }
-
-    #dashboardFilterDock .modern-select-wrapper,
-    #dashboardFilterDock .modern-date-wrapper,
-    #dashboardFilterDock button,
-    #dashboardFilterDock select,
-    #dashboardFilterDock input[type="month"],
-    #page-category > div:first-child > div:last-child button,
-    #page-category > div:first-child > div:last-child select,
-    #page-category > div:first-child > div:last-child input[type="month"],
-    #page-report > div:first-child > div:nth-child(2) > div:last-child button,
-    #page-report > div:first-child > div:nth-child(2) > div:last-child select,
-    #page-report > div:first-child > div:nth-child(2) > div:last-child input[type="month"] {
-        width: 100% !important;
-        min-width: 0 !important;
-        border-radius: 0.75rem !important;
-        font-size: 12px !important;
-        padding: 0.5rem 1.65rem 0.5rem 0.7rem !important;
-        white-space: nowrap !important;
-        overflow: hidden !important;
-        text-overflow: ellipsis !important;
-        justify-content: space-between !important;
-    }
-
-    #dashboardSearchBox {
-        flex: 1 1 100% !important;
-        width: 100% !important;
-        border-radius: 0.75rem !important;
-        padding-top: 0.45rem !important;
-        padding-bottom: 0.45rem !important;
-    }
-
-    /* Padding Kartu Halaman Fitur */
-    #page-debt > div,
-    #page-savings > div,
-    #page-charity > div,
-    #page-masterCategory > div,
-    #page-report > div,
-    #page-profile > div {
-        padding: 1.1rem !important;
-        border-radius: 1.3rem !important;
-    }
-
-    /* Tombol Ekspor Laporan 2 Kolom */
-    #page-report > div:first-child > div:first-child > div:last-child {
-        width: 100%;
-        display: grid !important;
-        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-        gap: 0.5rem !important;
-    }
-
-    #page-report > div:first-child > div:first-child > div:last-child > *:last-child {
-        grid-column: span 2 / span 2;
-        justify-content: center;
-    }
-
-    #page-report > div:first-child > div:first-child > div:last-child > * {
-        justify-content: center;
-        font-size: 11.5px !important;
-    }
-
-    /* Buku Besar Umum muat 100% tanpa terpotong */
+    /* Buku Besar Umum muat 100% di layar HP tanpa memotong kolom Nominal */
     #generalLedgerContainer > div {
         padding: 0.85rem !important;
         border-radius: 1rem !important;
@@ -2243,6 +2171,24 @@ body.vvip-mode #mobileBottomNav .vvip-fab {
         padding-left: 0.7rem !important;
         padding-right: 0.7rem !important;
         white-space: nowrap;
+    }
+
+    /* Input form minimal 16px agar Chrome Android tidak auto-zoom */
+    main label,
+    #transactionModal label,
+    #walletModal label {
+        font-size: 10px !important;
+    }
+
+    main input,
+    main select,
+    main textarea,
+    #transactionModal input,
+    #transactionModal select,
+    #walletModal input,
+    #customConfirmModal input,
+    #authContainer input {
+        font-size: 16px !important;
     }
 
     /* Popup Kalender, Dropdown & Modal */
