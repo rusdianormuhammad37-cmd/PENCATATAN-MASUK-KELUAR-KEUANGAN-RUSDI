@@ -2052,9 +2052,129 @@ function normalizeExcelDate(rawDate) {
     return new Date().toISOString().split('T')[0];
 }
 
+async function resolveAutoWalletId(rawWalletName) {
+    const cleanName = String(rawWalletName || '').trim();
+
+    // 1. Jika kolom Dompet di Excel diisi, cari di daftar dompet (case-insensitive)
+    if (cleanName) {
+        const existing = (wallets || []).find(
+            w => String(w.name || '').trim().toLowerCase() === cleanName.toLowerCase()
+        );
+        if (existing) return existing;
+
+        // Buat dompet baru otomatis di Supabase jika namanya belum ada
+        let { data: created, error } = await db
+            .from('wallets')
+            .insert([{ user_id: currentUser.id, name: cleanName, initial_balance: 0 }])
+            .select()
+            .single();
+
+        if (error) {
+            const retry = await db
+                .from('wallets')
+                .insert([{ user_id: currentUser.id, name: cleanName }])
+                .select()
+                .single();
+            created = retry.data;
+        }
+
+        if (created) {
+            wallets.push(created);
+            return created;
+        }
+    }
+
+    // 2. Jika kolom Dompet kosong, gunakan dompet yang sedang aktif di filter Dashboard
+    const activeFilterWallet = document.getElementById('filterWallet')?.value;
+    if (activeFilterWallet && activeFilterWallet !== 'all') {
+        const filteredWallet = (wallets || []).find(w => String(w.id) === String(activeFilterWallet));
+        if (filteredWallet) return filteredWallet;
+    }
+
+    // 3. Gunakan dompet utama (pertama) milik user
+    if (wallets && wallets.length > 0) {
+        return wallets[0];
+    }
+
+    // 4. Jika user belum punya dompet sama sekali, buat "Dompet Utama" otomatis
+    let { data: defaultWallet, error: defErr } = await db
+        .from('wallets')
+        .insert([{ user_id: currentUser.id, name: 'Dompet Utama', initial_balance: 0 }])
+        .select()
+        .single();
+
+    if (defErr) {
+        const retryDef = await db
+            .from('wallets')
+            .insert([{ user_id: currentUser.id, name: 'Dompet Utama' }])
+            .select()
+            .single();
+        defaultWallet = retryDef.data;
+    }
+
+    if (defaultWallet) {
+        wallets.push(defaultWallet);
+        return defaultWallet;
+    }
+
+    return null;
+}
+
+async function resolveAutoCategoryId(rawCatName, txType) {
+    const cleanCat = String(rawCatName || '').trim();
+    if (cleanCat) {
+        const existing = (categories || []).find(
+            c => String(c.name || '').trim().toLowerCase() === cleanCat.toLowerCase() && c.type === txType
+        );
+        if (existing) return existing.id;
+
+        const { data: created } = await db
+            .from('categories')
+            .insert([{ user_id: currentUser.id, name: cleanCat, type: txType }])
+            .select()
+            .single();
+
+        if (created) {
+            categories.push(created);
+            return created.id;
+        }
+    }
+
+    const fallback = (categories || []).find(c => c.type === txType) || (categories || [])[0];
+    return fallback ? fallback.id : null;
+}
+
+function normalizeImportedDate(rawVal) {
+    if (!rawVal) return new Date().toISOString().split('T')[0];
+
+    if (rawVal instanceof Date && !isNaN(rawVal.getTime())) {
+        const y = rawVal.getFullYear();
+        const m = String(rawVal.getMonth() + 1).padStart(2, '0');
+        const d = String(rawVal.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+    }
+
+    if (typeof rawVal === 'number') {
+        const utcDays = Math.floor(rawVal - 25569);
+        const dt = new Date(utcDays * 86400 * 1000);
+        return dt.toISOString().split('T')[0];
+    }
+
+    const str = String(rawVal).trim();
+    const dmy = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+    if (dmy) return `${dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`;
+
+    if (/^\d{4}-\d{2}-\d{2}/.test(str)) return str.slice(0, 10);
+
+    const parsed = new Date(str);
+    return isNaN(parsed.getTime())
+        ? new Date().toISOString().split('T')[0]
+        : parsed.toISOString().split('T')[0];
+}
+
 async function importDataExcel(input) {
     if (!currentUser) return;
-    const file = input.files[0];
+    const file = input?.files?.[0];
     if (!file) return;
 
     const reader = new FileReader();
@@ -2069,152 +2189,116 @@ async function importDataExcel(input) {
             ];
 
             let parsedRows = [];
-            let detectedHeaders = [];
             const typeKeywords = ['jenis', 'tipe', 'type', 'arus', 'jenis transaksi'];
             const amountKeywords = ['nominal', 'jumlah', 'amount', 'total', 'nilai', 'uang'];
+            const dateKeywords = ['tanggal', 'tgl', 'date', 'waktu'];
+            const catKeywords = ['kategori', 'category', 'pos'];
+            const walletKeywords = ['dompet', 'wallet', 'rekening', 'sumber dana', 'metode', 'bank', 'kas', 'akun'];
+            const descKeywords = ['keterangan', 'deskripsi', 'catatan', 'uraian', 'description', 'note', 'memo'];
 
             for (const sheetName of orderedSheets) {
                 const matrix = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header: 1, defval: '' });
                 if (!matrix || matrix.length === 0) continue;
 
+                // Deteksi baris header otomatis
                 let headerRowIdx = -1;
-                for (let i = 0; i < Math.min(matrix.length, 15); i++) {
-                    const rowCells = matrix[i].map(cell => String(cell).toLowerCase().trim());
-                    if (rowCells.some(c => typeKeywords.includes(c)) && rowCells.some(c => amountKeywords.includes(c))) {
-                        headerRowIdx = i;
+                let colMap = {};
+
+                for (let r = 0; r < Math.min(matrix.length, 15); r++) {
+                    const rowCells = matrix[r].map(c => String(c || '').trim().toLowerCase());
+                    const hasAmount = rowCells.some(c => amountKeywords.some(k => c === k || c.includes(k)));
+                    const hasTypeOrCat = rowCells.some(c =>
+                        [...typeKeywords, ...catKeywords, ...dateKeywords].some(k => c === k || c.includes(k))
+                    );
+
+                    if (hasAmount && hasTypeOrCat) {
+                        headerRowIdx = r;
+                        rowCells.forEach((cell, idx) => {
+                            if (colMap.date === undefined && dateKeywords.some(k => cell === k || cell.includes(k))) colMap.date = idx;
+                            else if (colMap.type === undefined && typeKeywords.some(k => cell === k || cell.includes(k))) colMap.type = idx;
+                            else if (colMap.wallet === undefined && walletKeywords.some(k => cell === k || cell.includes(k))) colMap.wallet = idx;
+                            else if (colMap.category === undefined && catKeywords.some(k => cell === k || cell.includes(k))) colMap.category = idx;
+                            else if (colMap.description === undefined && descKeywords.some(k => cell === k || cell.includes(k))) colMap.description = idx;
+                            else if (colMap.amount === undefined && amountKeywords.some(k => cell === k || cell.includes(k))) colMap.amount = idx;
+                        });
                         break;
                     }
                 }
 
-                if (headerRowIdx === -1) {
-                    const firstNonEmpty = matrix.findIndex(r => r.some(c => String(c).trim() !== ''));
-                    if (firstNonEmpty !== -1 && detectedHeaders.length === 0) {
-                        detectedHeaders = matrix[firstNonEmpty].filter(c => String(c).trim() !== '');
-                    }
-                    continue;
-                }
+                if (headerRowIdx === -1 || colMap.amount === undefined) continue;
 
-                const headers = matrix[headerRowIdx].map(h => String(h).toLowerCase().trim());
                 for (let r = headerRowIdx + 1; r < matrix.length; r++) {
-                    const rowArr = matrix[r];
-                    if (!rowArr || rowArr.every(c => String(c).trim() === '')) continue;
-                    const obj = {};
-                    headers.forEach((h, idx) => {
-                        if (h) obj[h] = rowArr[idx];
+                    const row = matrix[r];
+                    if (!row || row.every(cell => String(cell || '').trim() === '')) continue;
+
+                    const rawAmt = row[colMap.amount];
+                    const cleanAmt = typeof rawAmt === 'number'
+                        ? Math.abs(rawAmt)
+                        : Math.abs(parseFloat(String(rawAmt || '0').replace(/rp/gi, '').replace(/\./g, '').replace(/,/g, '.').replace(/[^\d.-]/g, ''))) || 0;
+
+                    if (cleanAmt <= 0) continue;
+
+                    const rawType = String(colMap.type !== undefined ? row[colMap.type] : 'pengeluaran').trim().toLowerCase();
+                    const txType = (rawType.includes('masuk') || rawType === 'income' || rawType === 'pemasukan' || rawType === '+')
+                        ? 'income'
+                        : 'expense';
+
+                    parsedRows.push({
+                        date: normalizeImportedDate(colMap.date !== undefined ? row[colMap.date] : null),
+                        type: txType,
+                        rawCategory: colMap.category !== undefined ? row[colMap.category] : '',
+                        rawWallet: colMap.wallet !== undefined ? row[colMap.wallet] : '',
+                        description: String(colMap.description !== undefined ? row[colMap.description] : '-').trim() || '-',
+                        amount: cleanAmt
                     });
-                    parsedRows.push(obj);
                 }
 
                 if (parsedRows.length > 0) break;
             }
 
             if (parsedRows.length === 0) {
-                const headerInfo = detectedHeaders.length > 0
-                    ? `\n\nKolom yang terbaca di file Anda: [${detectedHeaders.join(', ')}]`
-                    : '';
-                return await showCustomModal({
-                    title: "Format Tidak Sesuai",
-                    message: `Pastikan file Excel memiliki kolom 'Jenis' dan 'Nominal'. Gunakan tombol 'Template' untuk mengunduh format contoh yang benar.${headerInfo}`
+                alert('Tidak ada baris transaksi valid yang ditemukan pada file Excel.');
+                return;
+            }
+
+            const rowsToInsert = [];
+            const usedWalletNames = new Set();
+
+            for (const item of parsedRows) {
+                const walletObj = await resolveAutoWalletId(item.rawWallet);
+                const categoryId = await resolveAutoCategoryId(item.rawCategory, item.type);
+
+                if (walletObj) usedWalletNames.add(walletObj.name);
+
+                rowsToInsert.push({
+                    user_id: currentUser.id,
+                    date: item.date,
+                    type: item.type,
+                    category_id: categoryId,
+                    wallet_id: walletObj ? walletObj.id : null,
+                    description: item.description,
+                    amount: item.amount
                 });
             }
 
-            const getColVal = (row, keys) => {
-                for (const k of keys) {
-                    if (row[k] !== undefined && String(row[k]).trim() !== '') return row[k];
-                }
-                return '';
-            };
+            const { error: insertErr } = await db.from('transactions').insert(rowsToInsert);
+            if (insertErr) throw insertErr;
 
-            const txToInsert = [];
-            const walletBalanceDelta = {};
+            // Muat ulang seluruh data dompet & transaksi di layar
+            if (typeof loadData === 'function') await loadData();
+            else if (typeof fetchAllData === 'function') await fetchAllData();
+            else if (typeof init === 'function') await init();
 
-            for (const row of parsedRows) {
-                const rawType = String(getColVal(row, typeKeywords)).toLowerCase().trim();
-                const isIncome = ['pemasukan', 'income', 'masuk', 'uang masuk', 'pendapatan', 'kredit', 'credit', 'cr', '+'].includes(rawType);
-                const isExpense = ['pengeluaran', 'expense', 'keluar', 'uang keluar', 'beban', 'belanja', 'debit', 'db', '-'].includes(rawType);
-                if (!isIncome && !isExpense) continue;
-
-                const type = isIncome ? 'income' : 'expense';
-                const rawAmount = getColVal(row, amountKeywords);
-                let amount = 0;
-                if (typeof rawAmount === 'number') {
-                    amount = Math.round(Math.abs(rawAmount));
-                } else {
-                    const cleaned = String(rawAmount).replace(/([.,]00)$/, '').replace(/[^\d]/g, '');
-                    amount = parseInt(cleaned, 10) || 0;
-                }
-                if (amount <= 0) continue;
-
-                const date = normalizeExcelDate(getColVal(row, ['tanggal', 'tgl', 'date', 'waktu']));
-                const description = String(getColVal(row, ['keterangan', 'deskripsi', 'catatan', 'description', 'uraian']) || '-').trim();
-                const catName = String(getColVal(row, ['kategori', 'category', 'pos']) || (isIncome ? 'Pemasukan Lainnya' : 'Pengeluaran Lainnya')).trim();
-                const walletName = String(getColVal(row, ['dompet', 'rekening', 'wallet', 'akun', 'sumber dana']) || '').trim();
-
-                let catObj = categories.find(c => c.name.toLowerCase() === catName.toLowerCase() && c.type === type);
-                if (!catObj) {
-                    const { data: newCat } = await db.from('categories').insert([{ name: catName, type, user_id: currentUser.id }]).select();
-                    if (newCat && newCat[0]) {
-                        catObj = newCat[0];
-                        categories.push(catObj);
-                    }
-                }
-
-                let walletId = null;
-                if (walletName && walletName.toLowerCase() !== 'saldo utama') {
-                    const matchedWallet = wallets.find(w => w.name.toLowerCase() === walletName.toLowerCase());
-                    if (matchedWallet) {
-                        walletId = matchedWallet.id;
-                        walletBalanceDelta[walletId] = (walletBalanceDelta[walletId] || 0) + (type === 'income' ? amount : -amount);
-                    }
-                }
-
-                txToInsert.push({
-                    type,
-                    category_id: catObj ? catObj.id : null,
-                    wallet_id: walletId,
-                    amount,
-                    description,
-                    date,
-                    user_id: currentUser.id
-                });
-            }
-
-            if (txToInsert.length === 0) {
-                return await showCustomModal({
-                    title: "Data Tidak Valid",
-                    message: "Header kolom sudah sesuai, tetapi isi kolom 'Jenis' harus berupa 'Pemasukan' atau 'Pengeluaran' dan 'Nominal' lebih dari 0."
-                });
-            }
-
-            const { data: insertedTx, error } = await db.from('transactions').insert(txToInsert).select();
-            if (error) throw error;
-            if (insertedTx) transactions.push(...insertedTx);
-
-            for (const [wId, delta] of Object.entries(walletBalanceDelta)) {
-                const targetWallet = wallets.find(w => w.id === wId);
-                if (targetWallet) {
-                    const updatedBalance = Number(targetWallet.balance) + delta;
-                    await db.from('wallets').update({ balance: updatedBalance }).eq('id', wId);
-                    targetWallet.balance = updatedBalance;
-                }
-            }
-
-            renderWalletCards();
-            updateSpecificWalletOptions();
-            renderMasterCategories();
-            updateCategoryOptions();
-            applyFilter();
-
-            await showCustomModal({
-                title: "Impor Excel Berhasil",
-                message: `Sebanyak ${insertedTx.length} transaksi berhasil diimpor ke akun Anda.`
-            });
+            const targetWallets = Array.from(usedWalletNames).join(', ') || 'Dompet Utama';
+            alert(`Berhasil mengimpor ${rowsToInsert.length} transaksi ke dompet: ${targetWallets}.`);
         } catch (err) {
-            await showCustomModal({ title: "Gagal Impor Excel", message: err.message });
+            console.error('Import Excel Error:', err);
+            alert('Gagal mengimpor file Excel: ' + (err.message || err));
         } finally {
             input.value = '';
         }
     };
+
     reader.readAsArrayBuffer(file);
 }
 
