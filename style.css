@@ -1774,7 +1774,6 @@ body.is-vvip .modern-toast.is-info .modern-toast-progress { background: linear-g
    13. RESPONSIVE ADAPTATION (LAPTOP & HP)
    ========================================================================== */
 @media (min-width: 1024px) {
-    /* Memastikan sidebar kembali ke lebar normal saat layar diperbesar dari HP ke laptop */
     #sidebar:not(.lg\:-translate-x-full) {
         width: 260px !important;
         transform: translateX(0) !important;
@@ -1787,13 +1786,40 @@ body.is-vvip .modern-toast.is-info .modern-toast-progress { background: linear-g
         overflow-x: hidden;
     }
 
-    /* Ukuran saldo utama agar tidak meluber di layar HP kecil (320px-375px) */
+    /* Ukuran saldo utama agar proporsional di layar HP kecil */
     #dashTotalBalance {
         font-size: 1.75rem !important;
         line-height: 1.2;
     }
 
-    /* Tabel lebih nyaman di-scroll ke samping tanpa teks bertumpuk */
+    /* Semua input, select, dan textarea minimal 16px agar Android tidak auto-zoom saat diketuk */
+    main input,
+    main select,
+    main textarea,
+    #transactionModal input,
+    #transactionModal select,
+    #walletModal input,
+    #customConfirmModal input,
+    #authContainer input {
+        font-size: 16px !important;
+    }
+
+    /* Padding kartu halaman (Utang, Sedekah, Target Impian, Kategori, Laporan, Profil) lebih lega di HP */
+    #page-debt > div,
+    #page-savings > div,
+    #page-charity > div,
+    #page-masterCategory > div,
+    #page-report > div,
+    #page-profile > div {
+        padding: 1.15rem !important;
+        border-radius: 1.25rem !important;
+    }
+
+    /* Semua tabel (Utang, Sedekah, Kategori, Rekap) rapi dan bisa digeser ke samping tanpa teks bertumpuk */
+    main table {
+        min-width: 520px;
+    }
+
     main table th,
     main table td {
         padding-left: 0.75rem !important;
@@ -1801,33 +1827,40 @@ body.is-vvip .modern-toast.is-info .modern-toast-progress { background: linear-g
         white-space: nowrap;
     }
 
-    /* Popup Kalender menyesuaikan lebar layar HP */
+    /* Popup Kalender (Jatuh Tempo Utang, Tanggal Transaksi, Filter Bulan) pas di layar HP */
     .modern-date-menu {
         width: calc(100vw - 24px) !important;
-        max-width: 320px !important;
+        max-width: 330px !important;
         left: 12px !important;
         right: 12px !important;
-        margin: 0 auto;
+        margin: 0 auto !important;
+        max-height: 75dvh !important;
+        overflow-y: auto !important;
+        z-index: 9999 !important;
     }
 
-    /* Popup Dropdown menyesuaikan lebar layar HP */
+    /* Popup Dropdown (Jenis Utang, Sumber Dompet, Jenis Amal, Kategori, Filter) pas di layar HP */
     .modern-select-menu {
+        width: calc(100vw - 24px) !important;
         max-width: calc(100vw - 24px) !important;
+        left: 12px !important;
+        right: 12px !important;
+        margin: 0 auto !important;
+        max-height: 55dvh !important;
+        overflow-y: auto !important;
+        z-index: 9999 !important;
     }
 
-    /* Modal Form Transaksi tampil penuh dari bawah (Bottom Sheet) di HP */
-    #transactionModal {
-        padding: 0 !important;
+    /* Modal Transaksi, Dompet & Konfirmasi selalu di tengah dan bisa di-scroll */
+    #transactionModal #modalContent,
+    #walletModal #walletModalContent,
+    #customConfirmModal #customConfirmContent {
+        width: calc(100vw - 24px) !important;
+        max-height: 86dvh !important;
+        margin: auto !important;
     }
 
-    #transactionModal #modalContent {
-        border-bottom-left-radius: 0 !important;
-        border-bottom-right-radius: 0 !important;
-        max-height: 92dvh;
-        overflow-y: auto;
-    }
-
-    /* Tombol Edit & Hapus langsung terlihat di layar sentuh HP (tanpa perlu hover) */
+    /* Tombol Edit & Hapus riwayat langsung terlihat di layar sentuh HP */
     #listPemasukanDashboard .group-hover\:opacity-100,
     #listPengeluaranDashboard .group-hover\:opacity-100 {
         opacity: 1 !important;

@@ -1196,16 +1196,16 @@
     ==================================================================== -->
 
     <!-- Modal Form Transaksi -->
-    <div id="transactionModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[60] hidden flex justify-center items-end sm:items-center p-4 opacity-0 transition-opacity">
-        <div class="bg-white dark:bg-slate-800 rounded-[2rem] shadow-2xl w-full max-w-md overflow-hidden transform translate-y-full sm:translate-y-4 transition-transform border border-theme-500/20" id="modalContent">
-            <div class="px-7 py-5 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50/50 dark:bg-slate-700/30">
-                <h3 class="text-lg font-extrabold text-slate-800 dark:text-white">Form Transaksi</h3>
-                <button onclick="closeModal()" class="text-slate-400 hover:text-slate-800 dark:hover:text-white bg-white dark:bg-slate-700 rounded-full w-9 h-9 flex items-center justify-center shadow-sm" aria-label="Tutup">
+    <div id="transactionModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[60] hidden flex justify-center items-center p-3 sm:p-4 opacity-0 transition-opacity">
+        <div class="bg-white dark:bg-slate-800 rounded-[1.75rem] sm:rounded-[2rem] shadow-2xl w-full max-w-md max-h-[88dvh] flex flex-col overflow-hidden transform scale-95 transition-transform border border-theme-500/20" id="modalContent">
+            <div class="px-5 sm:px-7 py-4 sm:py-5 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50/80 dark:bg-slate-800 shrink-0">
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-800 dark:text-white">Form Transaksi</h3>
+                <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-800 dark:hover:text-white bg-white dark:bg-slate-700 rounded-full w-9 h-9 flex items-center justify-center shadow-sm" aria-label="Tutup">
                     <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
             </div>
 
-            <form id="transactionForm" class="p-7 space-y-5">
+            <form id="transactionForm" class="p-5 sm:p-7 space-y-4 overflow-y-auto custom-scrollbar flex-1">
                 <div class="grid grid-cols-2 gap-3 p-1 bg-slate-100 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
                     <label class="cursor-pointer relative">
                         <input type="radio" name="type" value="income" class="peer sr-only" checked onchange="updateCategoryOptions()">
@@ -1229,7 +1229,7 @@
 
                 <div>
                     <label for="amount" class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Nominal (Rp)</label>
-                    <input type="text" id="amount" required class="block w-full px-4 py-3 border border-slate-200 dark:border-slate-600 rounded-xl bg-slate-50 dark:bg-slate-700 text-sm font-extrabold text-slate-800 dark:text-white outline-none" placeholder="0" oninput="formatRupiahInput(this)">
+                    <input type="text" id="amount" inputmode="numeric" required class="block w-full px-4 py-3 border border-slate-200 dark:border-slate-600 rounded-xl bg-slate-50 dark:bg-slate-700 text-sm font-extrabold text-slate-800 dark:text-white outline-none" placeholder="0" oninput="formatRupiahInput(this)">
                 </div>
 
                 <div>
@@ -1252,28 +1252,28 @@
     </div>
 
     <!-- Modal Tambah Dompet -->
-    <div id="walletModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[60] hidden flex justify-center items-center p-4 opacity-0 transition-opacity">
-        <div class="bg-white dark:bg-slate-800 rounded-[2rem] shadow-2xl w-full max-w-sm overflow-hidden scale-95 transition-transform border border-theme-500/20" id="walletModalContent">
-            <div class="px-6 py-5 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50/50 dark:bg-slate-700/30">
+    <div id="walletModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[60] hidden flex justify-center items-center p-3 sm:p-4 opacity-0 transition-opacity">
+        <div class="bg-white dark:bg-slate-800 rounded-[1.75rem] sm:rounded-[2rem] shadow-2xl w-full max-w-sm max-h-[88dvh] flex flex-col overflow-hidden scale-95 transition-transform border border-theme-500/20" id="walletModalContent">
+            <div class="px-5 sm:px-6 py-4 sm:py-5 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50/80 dark:bg-slate-800 shrink-0">
                 <h3 class="text-base font-extrabold text-slate-800 dark:text-white flex items-center gap-2">
                     <i class="fa-solid fa-wallet text-theme-500"></i> Tambah Dompet
                 </h3>
-                <button onclick="closeWalletModal()" class="text-slate-400 hover:text-slate-800 dark:hover:text-white bg-white dark:bg-slate-700 rounded-full w-8 h-8 flex items-center justify-center shadow-sm" aria-label="Tutup">
+                <button type="button" onclick="closeWalletModal()" class="text-slate-400 hover:text-slate-800 dark:hover:text-white bg-white dark:bg-slate-700 rounded-full w-8 h-8 flex items-center justify-center shadow-sm" aria-label="Tutup">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
 
-            <form id="walletForm" onsubmit="event.preventDefault(); submitWalletForm();" class="p-6 space-y-4">
+            <form id="walletForm" onsubmit="event.preventDefault(); submitWalletForm();" class="p-5 sm:p-6 space-y-4 overflow-y-auto custom-scrollbar flex-1">
                 <div>
                     <label for="walletNameInput" class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Nama Rekening</label>
                     <input type="text" id="walletNameInput" required class="block w-full px-4 py-3 border border-slate-200 dark:border-slate-600 rounded-xl bg-slate-50 dark:bg-slate-700 text-sm font-semibold text-slate-800 dark:text-white outline-none" placeholder="Contoh: BCA, DANA">
                 </div>
                 <div>
                     <label for="walletBalanceInput" class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Saldo Awal (Rp)</label>
-                    <input type="text" id="walletBalanceInput" required class="block w-full px-4 py-3 border border-slate-200 dark:border-slate-600 rounded-xl bg-slate-50 dark:bg-slate-700 text-sm font-extrabold text-slate-800 dark:text-white outline-none" placeholder="0" oninput="formatRupiahInput(this)">
+                    <input type="text" id="walletBalanceInput" inputmode="numeric" required class="block w-full px-4 py-3 border border-slate-200 dark:border-slate-600 rounded-xl bg-slate-50 dark:bg-slate-700 text-sm font-extrabold text-slate-800 dark:text-white outline-none" placeholder="0" oninput="formatRupiahInput(this)">
                 </div>
                 <div class="pt-2">
-                    <button type="submit" class="w-full bg-gradient-to-r from-theme-400 to-theme-600 text-white font-black py-3 px-4 rounded-xl shadow-md text-sm">
+                    <button type="submit" class="w-full bg-gradient-to-r from-theme-400 to-theme-600 text-white font-black py-3.5 px-4 rounded-xl shadow-md text-sm">
                         Simpan Dompet
                     </button>
                 </div>
@@ -1282,8 +1282,8 @@
     </div>
 
     <!-- Modal Konfirmasi & Prompt -->
-    <div id="customConfirmModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[70] hidden flex justify-center items-center p-4 opacity-0 transition-opacity">
-        <div class="bg-white dark:bg-slate-800 rounded-[2rem] shadow-2xl w-full max-w-sm overflow-hidden scale-95 transition-transform border border-theme-500/20 p-6 text-center" id="customConfirmContent">
+    <div id="customConfirmModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[70] hidden flex justify-center items-center p-3 sm:p-4 opacity-0 transition-opacity">
+        <div class="bg-white dark:bg-slate-800 rounded-[1.75rem] sm:rounded-[2rem] shadow-2xl w-full max-w-sm max-h-[88dvh] overflow-y-auto scale-95 transition-transform border border-theme-500/20 p-6 text-center" id="customConfirmContent">
             <div class="w-14 h-14 bg-theme-50 dark:bg-theme-900/30 text-theme-600 dark:text-theme-400 rounded-2xl flex items-center justify-center mx-auto mb-4 text-xl shadow-inner">
                 <i class="fa-solid fa-triangle-exclamation" id="confirmIcon"></i>
             </div>
@@ -1293,8 +1293,8 @@
                 <input type="text" id="customPromptInput" class="w-full px-4 py-3 border border-slate-200 dark:border-slate-600 rounded-xl text-sm font-bold bg-slate-50 dark:bg-slate-700 text-slate-800 dark:text-white outline-none" placeholder="">
             </div>
             <div class="flex gap-3">
-                <button id="confirmCancelBtn" onclick="closeCustomModal(false)" class="flex-1 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold py-3 px-4 rounded-xl text-xs">Batal</button>
-                <button id="confirmOkBtn" onclick="closeCustomModal(true)" class="flex-1 bg-gradient-to-r from-theme-400 to-theme-600 text-white font-black py-3 px-4 rounded-xl text-xs shadow-md">Lanjutkan</button>
+                <button type="button" id="confirmCancelBtn" onclick="closeCustomModal(false)" class="flex-1 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold py-3 px-4 rounded-xl text-xs">Batal</button>
+                <button type="button" id="confirmOkBtn" onclick="closeCustomModal(true)" class="flex-1 bg-gradient-to-r from-theme-400 to-theme-600 text-white font-black py-3 px-4 rounded-xl text-xs shadow-md">Lanjutkan</button>
             </div>
         </div>
     </div>

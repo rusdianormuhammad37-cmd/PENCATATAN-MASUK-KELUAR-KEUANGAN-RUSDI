@@ -2999,26 +2999,30 @@ function syncModernDateUI(inputEl) {
 
 function positionModernPopup(menu, trigger) {
     const rect = trigger.getBoundingClientRect();
-    const menuWidth = menu.offsetWidth;
-    const menuHeight = menu.offsetHeight;
+    const isMobile = window.innerWidth <= 640;
 
+    if (isMobile) {
+        menu.style.left = '12px';
+        menu.style.right = '12px';
+        menu.style.width = `${window.innerWidth - 24}px`;
+    } else {
+        const menuWidth = menu.offsetWidth;
+        let leftPos = rect.left;
+        if (leftPos + menuWidth > window.innerWidth - 12) {
+            leftPos = window.innerWidth - menuWidth - 12;
+        }
+        menu.style.left = `${Math.max(12, leftPos)}px`;
+        menu.style.right = 'auto';
+    }
+
+    const menuHeight = Math.min(menu.offsetHeight || 280, window.innerHeight * 0.65);
     const spaceBelow = window.innerHeight - rect.bottom - 12;
     const spaceAbove = rect.top - 12;
 
     if (spaceBelow < menuHeight && spaceAbove > spaceBelow) {
         menu.style.top = `${Math.max(12, rect.top - menuHeight - 6)}px`;
     } else {
-        menu.style.top = `${Math.min(window.innerHeight - menuHeight - 12, rect.bottom + 6)}px`;
-    }
-
-    if (window.innerWidth <= 640) {
-        menu.style.left = `${Math.max(12, (window.innerWidth - menuWidth) / 2)}px`;
-    } else {
-        let leftPos = rect.left;
-        if (leftPos + menuWidth > window.innerWidth - 12) {
-            leftPos = window.innerWidth - menuWidth - 12;
-        }
-        menu.style.left = `${Math.max(12, leftPos)}px`;
+        menu.style.top = `${Math.max(12, Math.min(window.innerHeight - menuHeight - 12, rect.bottom + 6))}px`;
     }
 }
 
