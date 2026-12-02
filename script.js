@@ -3338,3 +3338,43 @@ function initModernNotifications() {
         showToast(message, 'auto');
     };
 }
+// Sinkronisasi status aktif pada Navigasi Bawah HP
+function updateMobileBottomNavState() {
+    const pages = ['home', 'category', 'report', 'masterCategory', 'debt', 'savings', 'charity', 'profile'];
+    let activePage = 'home';
+
+    for (const p of pages) {
+        const el = document.getElementById(`page-${p}`);
+        if (el && !el.classList.contains('hidden')) {
+            activePage = p;
+            break;
+        }
+    }
+
+    const isVvip = document.body.classList.contains('vvip-mode');
+    const activeClasses = isVvip
+        ? ['text-amber-500', 'dark:text-amber-400', 'bg-amber-500/10']
+        : ['text-theme-600', 'dark:text-theme-400', 'bg-theme-500/10'];
+    const inactiveClasses = ['text-slate-400', 'hover:text-slate-600', 'dark:hover:text-slate-200'];
+
+    document.querySelectorAll('#mobileBottomNav [data-mobile-nav]').forEach(btn => {
+        const target = btn.getAttribute('data-mobile-nav');
+        const isCurrent = target === activePage || (target === 'menu' && !['home', 'category', 'report'].includes(activePage));
+
+        btn.classList.remove('text-amber-500', 'dark:text-amber-400', 'bg-amber-500/10', 'text-theme-600', 'dark:text-theme-400', 'bg-theme-500/10', ...inactiveClasses);
+        if (isCurrent) {
+            btn.classList.add(...activeClasses);
+        } else {
+            btn.classList.add(...inactiveClasses);
+        }
+    });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    updateMobileBottomNavState();
+    const observer = new MutationObserver(updateMobileBottomNavState);
+    document.querySelectorAll('[id^="page-"]').forEach(pageEl => {
+        observer.observe(pageEl, { attributes: true, attributeFilter: ['class'] });
+    });
+    observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+});

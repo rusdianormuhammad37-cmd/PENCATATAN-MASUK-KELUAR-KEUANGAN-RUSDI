@@ -1187,8 +1187,37 @@
                     </div>
                 </div>
 
-            </main>
+           </main>
         </div>
+
+        <!-- NAVIGASI BAWAH MODERN (KHUSUS HP / TABLET, TERSEMBUNYI DI LAPTOP) -->
+        <nav id="mobileBottomNav" class="lg:hidden fixed bottom-3 left-3 right-3 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border border-slate-200/80 dark:border-amber-500/25 rounded-2xl shadow-[0_10px_30px_rgba(15,23,42,0.14)] px-2 py-1.5 flex items-center justify-around">
+            <button type="button" onclick="switchPage('home')" data-mobile-nav="home" class="mobile-nav-item flex flex-col items-center justify-center gap-0.5 py-1.5 px-2.5 rounded-xl text-theme-600 dark:text-amber-400 transition-all">
+                <i class="fa-solid fa-house text-base"></i>
+                <span class="text-[10px] font-extrabold tracking-tight">Beranda</span>
+            </button>
+
+            <button type="button" onclick="switchPage('category')" data-mobile-nav="category" class="mobile-nav-item flex flex-col items-center justify-center gap-0.5 py-1.5 px-2.5 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-all">
+                <i class="fa-solid fa-chart-pie text-base"></i>
+                <span class="text-[10px] font-bold tracking-tight">Statistik</span>
+            </button>
+
+            <button type="button" onclick="openModal()" aria-label="Catat Transaksi" class="-mt-6 w-13 h-13 rounded-2xl bg-gradient-to-br from-theme-400 via-theme-500 to-theme-600 vvip-fab text-white shadow-lg shadow-theme-500/35 flex items-center justify-center border-4 border-[#f4f7fb] dark:border-slate-900 active:scale-95 transition-transform">
+                <i class="fa-solid fa-plus text-lg"></i>
+            </button>
+
+            <button type="button" onclick="switchPage('report')" data-mobile-nav="report" class="mobile-nav-item flex flex-col items-center justify-center gap-0.5 py-1.5 px-2.5 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-all">
+                <i class="fa-solid fa-file-invoice-dollar text-base"></i>
+                <span class="text-[10px] font-bold tracking-tight">Laporan</span>
+            </button>
+
+            <button type="button" onclick="toggleSidebar()" data-mobile-nav="menu" class="mobile-nav-item flex flex-col items-center justify-center gap-0.5 py-1.5 px-2.5 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-all">
+                <i class="fa-solid fa-border-all text-base"></i>
+                <span class="text-[10px] font-bold tracking-tight">Menu</span>
+            </button>
+        </nav>
+    
+         
     </div>
 
     <!-- ===================================================================

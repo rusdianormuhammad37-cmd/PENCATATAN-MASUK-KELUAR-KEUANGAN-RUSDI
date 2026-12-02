@@ -1778,6 +1778,22 @@ body.is-vvip .modern-toast.is-info .modern-toast-progress { background: linear-g
         width: 260px !important;
         transform: translateX(0) !important;
     }
+
+    #mobileBottomNav {
+        display: none !important;
+    }
+}
+
+/* Gaya tombol tengah navigasi bawah khusus mode VVIP */
+body.vvip-mode #mobileBottomNav .vvip-fab {
+    background: linear-gradient(135deg, #fcd34d 0%, #f59e0b 50%, #ca8a04 100%) !important;
+    color: #0f172a !important;
+    box-shadow: 0 8px 22px rgba(245, 158, 11, 0.45) !important;
+}
+
+#mobileBottomNav .w-13 {
+    width: 3.25rem;
+    height: 3.25rem;
 }
 
 @media (max-width: 640px) {
@@ -1786,13 +1802,61 @@ body.is-vvip .modern-toast.is-info .modern-toast-progress { background: linear-g
         overflow-x: hidden;
     }
 
-    /* Ukuran saldo utama agar proporsional di layar HP kecil */
-    #dashTotalBalance {
-        font-size: 1.75rem !important;
-        line-height: 1.2;
+    /* Ruang layar lebih lega di HP agar kartu & nominal tidak sempit */
+    #mainContentWrapper > header {
+        height: 4.25rem !important;
+        padding-left: 0.875rem !important;
+        padding-right: 0.875rem !important;
     }
 
-    /* Semua input, select, dan textarea minimal 16px agar Android tidak auto-zoom saat diketuk */
+    #mainContentWrapper > main {
+        padding: 0.875rem 0.75rem 6.25rem 0.75rem !important;
+    }
+
+    #page-home,
+    #page-category,
+    #page-masterCategory,
+    #page-report,
+    #page-debt,
+    #page-savings,
+    #page-charity,
+    #page-profile {
+        gap: 1rem !important;
+    }
+
+    /* Kartu Utama & VVIP Sovereign Card lebih proporsional di HP */
+    #mainBalanceCard {
+        padding: 1.25rem !important;
+        border-radius: 1.5rem !important;
+    }
+
+    #mainBalanceCard > div:first-of-type {
+        align-items: flex-start !important;
+        gap: 0.5rem;
+    }
+
+    #mainBalanceCard span.vvip-feature {
+        padding: 0.35rem 0.65rem !important;
+        font-size: 9px !important;
+        letter-spacing: 0.08em !important;
+        white-space: nowrap !important;
+        border-radius: 0.65rem !important;
+        shrink: 0;
+    }
+
+    #dashTotalBalance {
+        font-size: 1.85rem !important;
+        line-height: 1.15 !important;
+        font-variant-numeric: tabular-nums;
+    }
+
+    #dashTotalIncome,
+    #dashTotalExpense {
+        font-size: 1.05rem !important;
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* Semua input, select, textarea minimal 16px agar Android tidak auto-zoom */
     main input,
     main select,
     main textarea,
@@ -1804,7 +1868,45 @@ body.is-vvip .modern-toast.is-info .modern-toast-progress { background: linear-g
         font-size: 16px !important;
     }
 
-    /* Padding kartu halaman (Utang, Sedekah, Target Impian, Kategori, Laporan, Profil) lebih lega di HP */
+    /* Filter Data & Rekap serta Periode Laporan tampil simetris & modern */
+    #dashboardFilterDock,
+    #page-category .rounded-full.bg-slate-100\/90,
+    #page-report .rounded-full.bg-slate-100\/80 {
+        width: 100% !important;
+        border-radius: 1rem !important;
+        padding: 0.5rem !important;
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 0.5rem !important;
+    }
+
+    #dashboardFilterDock > div:first-child,
+    #dashboardFilterDock > input,
+    #dashboardFilterDock > #filterYearWrap,
+    #page-category .rounded-full.bg-slate-100\/90 > *,
+    #page-report .rounded-full.bg-slate-100\/80 > * {
+        width: 100% !important;
+    }
+
+    #dashboardFilterDock select,
+    #dashboardFilterDock input[type="month"],
+    #page-category select,
+    #page-category input[type="month"],
+    #page-report select,
+    #page-report input[type="month"] {
+        width: 100% !important;
+        border-radius: 0.75rem !important;
+        font-size: 13px !important;
+        padding-top: 0.5rem !important;
+        padding-bottom: 0.5rem !important;
+    }
+
+    #dashboardSearchBox {
+        grid-column: span 2 / span 2 !important;
+        border-radius: 0.75rem !important;
+    }
+
+    /* Padding kartu halaman fitur lebih nyaman di HP */
     #page-debt > div,
     #page-savings > div,
     #page-charity > div,
@@ -1812,22 +1914,103 @@ body.is-vvip .modern-toast.is-info .modern-toast-progress { background: linear-g
     #page-report > div,
     #page-profile > div {
         padding: 1.15rem !important;
-        border-radius: 1.25rem !important;
+        border-radius: 1.35rem !important;
     }
 
-    /* Semua tabel (Utang, Sedekah, Kategori, Rekap) rapi dan bisa digeser ke samping tanpa teks bertumpuk */
-    main table {
+    /* Tombol Ekspor Laporan tersusun rapi 2 kolom */
+    #page-report > div:first-child > div:first-child > div:last-child {
+        width: 100%;
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 0.5rem !important;
+    }
+
+    #page-report > div:first-child > div:first-child > div:last-child > *:last-child {
+        grid-column: span 2 / span 2;
+        justify-content: center;
+    }
+
+    #page-report > div:first-child > div:first-child > div:last-child > * {
+        justify-content: center;
+    }
+
+    /* Baris Laba Rugi tidak bertabrakan pada nominal besar */
+    #reportIncomeRows > div,
+    #reportExpenseRows > div {
+        gap: 0.75rem !important;
+        align-items: flex-start !important;
+    }
+
+    #reportIncomeRows span:last-child,
+    #reportExpenseRows span:last-child,
+    #reportTotalIncome,
+    #reportTotalExpense,
+    #reportNetProfit {
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+    }
+
+    /* Statistik: Header & daftar kategori tidak terhimpit */
+    #page-category .px-6.py-5.border-b {
+        padding: 1rem 1.15rem !important;
+        flex-wrap: wrap !important;
+        gap: 0.5rem !important;
+    }
+
+    #expenseCategoryList > div,
+    #incomeCategoryList > div {
+        font-size: 12px !important;
+    }
+
+    /* Buku Besar Umum: 100% muat di layar HP tanpa memotong kolom Nominal */
+    #generalLedgerContainer > div {
+        padding: 0.875rem !important;
+        border-radius: 1rem !important;
+    }
+
+    #generalLedgerContainer table {
+        width: 100% !important;
+        min-width: 100% !important;
+        table-layout: auto !important;
+    }
+
+    #generalLedgerContainer table th,
+    #generalLedgerContainer table td {
+        padding: 0.55rem 0.45rem !important;
+        font-size: 11px !important;
+    }
+
+    #generalLedgerContainer table td:nth-child(2) {
+        white-space: normal !important;
+        word-break: break-word !important;
+        min-width: 105px;
+    }
+
+    #generalLedgerContainer table td:first-child,
+    #generalLedgerContainer table td:last-child {
+        white-space: nowrap !important;
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* Tabel lebar (Utang, Sedekah, Master Kategori) tetap bisa digeser mulus */
+    #page-debt table,
+    #page-charity table,
+    #page-masterCategory table {
         min-width: 520px;
     }
 
-    main table th,
-    main table td {
+    #page-debt table th,
+    #page-debt table td,
+    #page-charity table th,
+    #page-charity table td,
+    #page-masterCategory table th,
+    #page-masterCategory table td {
         padding-left: 0.75rem !important;
         padding-right: 0.75rem !important;
         white-space: nowrap;
     }
 
-    /* Popup Kalender (Jatuh Tempo Utang, Tanggal Transaksi, Filter Bulan) pas di layar HP */
+    /* Popup Kalender & Dropdown selalu pas di tengah layar HP */
     .modern-date-menu {
         width: calc(100vw - 24px) !important;
         max-width: 330px !important;
@@ -1839,7 +2022,6 @@ body.is-vvip .modern-toast.is-info .modern-toast-progress { background: linear-g
         z-index: 9999 !important;
     }
 
-    /* Popup Dropdown (Jenis Utang, Sumber Dompet, Jenis Amal, Kategori, Filter) pas di layar HP */
     .modern-select-menu {
         width: calc(100vw - 24px) !important;
         max-width: calc(100vw - 24px) !important;
@@ -1851,7 +2033,7 @@ body.is-vvip .modern-toast.is-info .modern-toast-progress { background: linear-g
         z-index: 9999 !important;
     }
 
-    /* Modal Transaksi, Dompet & Konfirmasi selalu di tengah dan bisa di-scroll */
+    /* Semua Modal selalu di tengah & bisa di-scroll saat keyboard muncul */
     #transactionModal #modalContent,
     #walletModal #walletModalContent,
     #customConfirmModal #customConfirmContent {
